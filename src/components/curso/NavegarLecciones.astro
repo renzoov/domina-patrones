@@ -1,6 +1,8 @@
 ---
-// Enlaces a la lección anterior y siguiente, en el orden del menú lateral del botón.
+// Enlaces a la lección anterior y siguiente, en el orden del menú lateral del botón,
+// y debajo el aviso para reportar un error de la lección en GitHub.
 import { vecinas, type IdBoton } from '../../data/temario';
+import { reportarLeccion } from '../../data/sitio';
 
 interface Props {
   boton: IdBoton;
@@ -11,7 +13,10 @@ const { boton, aqui } = Astro.props;
 const { anterior, actual, siguiente } = vecinas(boton, aqui);
 // Si la siguiente lección abre otra sección, se avisa
 const cambiaDeSeccion = siguiente && siguiente.seccion !== actual.seccion;
+const urlReporte = reportarLeccion(aqui, actual.titulo);
 ---
+
+<div class="flex flex-col">
 
 <nav class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 border-t border-surface-container-high" aria-label="Otras lecciones">
   {anterior ? (
@@ -27,3 +32,14 @@ const cambiaDeSeccion = siguiente && siguiente.seccion !== actual.seccion;
     </a>
   )}
 </nav>
+
+<p class="reporte">
+  ¿Viste un error en esta lección? <a href={urlReporte} target="_blank" rel="noopener noreferrer">Avísame en GitHub<span class="sr-only"> (se abre en otra pestaña)</span></a> y lo corrijo.
+</p>
+</div>
+
+<style>
+  .reporte { margin: 28px 0 0; padding-top: 16px; border-top: 1px dashed var(--color-surface-container-highest); font-size: 13.5px; color: var(--color-on-surface-variant); }
+  .reporte a { color: var(--color-primary); font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-outline); text-underline-offset: 3px; }
+  .reporte a:hover, .reporte a:focus-visible { color: var(--color-primary-container); text-decoration-color: var(--color-primary-container); }
+</style>
