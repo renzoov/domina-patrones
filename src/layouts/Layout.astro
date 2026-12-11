@@ -29,6 +29,8 @@ const imagen = absoluta('/og.png');
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 		<meta name="description" content={description} />
+		<!-- Verificación de propiedad en Google Search Console -->
+		<meta name="google-site-verification" content="McwpwESwYo4q7OFdGEw4CE0jT2RRsDECF_Nkye1Trrs" />
 		{noIndex && <meta name="robots" content="noindex" />}
 		{!noIndex && canonica && <link rel="canonical" href={canonica} />}
 
