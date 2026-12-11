@@ -1,0 +1,191 @@
+---
+// Menú lateral del curso: el temario del botón activo. Cada sección es una "estación" numerada
+// que se despliega con sus lecciones; la ✓ y los contadores salen del progreso guardado en el navegador.
+import Logo from '../Logo.astro';
+import Marca from '../Marca.astro';
+import { PARA_EL_CAMINO, boton, type IdBoton } from '../../data/temario';
+
+interface Props {
+  boton: IdBoton;
+  /** Ruta de la página actual, para marcarla en el menú. */
+  aqui: string;
+}
+
+const { boton: id, aqui } = Astro.props;
+const b = boton(id);
+const total = b.secciones.reduce((n, s) => n + s.lecciones.length, 0);
+const actual = b.secciones.find((s) => s.lecciones.some((l) => l.href === aqui))?.slug;
+---
+
+<aside class="menu" id="menu-curso" aria-label={`Temario de ${b.titulo}`} data-menu-curso style={`--boton:${b.color}`}>
+  <a href="/" class="menu-logo" aria-label="domina.patrones, ir al inicio">
+    <Logo size={38} />
+    <span class="menu-marca">
+      <Marca class="text-[21px] leading-none" />
+      <span class="menu-lema">diseño de software paso a paso</span>
+    </span>
+  </a>
+
+  <button type="button" class="menu-buscar" data-abrir-buscador>
+    <span class="material-symbols-outlined text-[18px]">search</span>Buscar…<kbd>Ctrl K</kbd>
+  </button>
+
+  <a class="menu-titulo" href={b.href}>{b.titulo}</a>
+  <p class="menu-cuenta"><span data-cuenta-total>0</span> de {total} lecciones estudiadas<span class="menu-barra"><i data-barra-total></i></span></p>
+
+  <ol class="secciones" data-total={total}>
+    {b.secciones.map((s) => (
+      <li class="seccion" style={`--c:${s.color}`}>
+        <details open={s.slug === actual}>
+          <summary>
+            <span class="num" aria-hidden="true">{s.n}</span>
+            <span class="nombre"><span class="sr-only">Sección {s.n}: </span>{s.titulo}</span>
+            <span class="cuenta" title={`Lecciones estudiadas de ${s.lecciones.length}`}><b data-cuenta-seccion>0</b>/{s.lecciones.length}</span>
+            <svg class="flecha" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+          </summary>
+          <ol class="lecciones">
+            {s.lecciones.map((l) => (
+              <li><a href={l.href} data-progreso={l.progreso} aria-current={l.href === aqui ? 'page' : undefined}>{l.titulo}</a></li>
+            ))}
+          </ol>
+        </details>
+      </li>
+    ))}
+  </ol>
+
+  <p class="menu-titulo apoyo">Para el camino</p>
+  <ul class="apoyo-enlaces">
+    {PARA_EL_CAMINO.map((e) => (
+      <li><a href={e.href} style={`--e:${e.color}`} aria-current={e.href === aqui ? 'page' : undefined}>
+        <span class="apoyo-icono material-symbols-outlined" aria-hidden="true">{e.icono}</span>{e.titulo}
+      </a></li>
+    ))}
+  </ul>
+</aside>
+
+<script>
+  import { EVENTO_PROGRESO, leerProgreso } from '../../lib/progreso';
+
+  // Marca las lecciones estudiadas con ✓ y actualiza el avance del botón.
+  // Al cambiar el progreso (no al cargar la página), la lección recién marcada se anima.
+  function pintar(evento?: Event) {
+    const animar = evento?.type === EVENTO_PROGRESO;
+    const menu = document.querySelector<HTMLElement>('[data-menu-curso]');
+    if (!menu) return;
+    const hechas = leerProgreso();
+    let total = 0;
+    menu.querySelectorAll<HTMLElement>('.seccion').forEach((seccion) => {
+      let n = 0;
+      seccion.querySelectorAll<HTMLAnchorElement>('[data-progreso]').forEach((a) => {
+        const hecha = hechas.has(a.dataset.progreso!);
+        if (animar && hecha && !a.classList.contains('hecha')) {
+          a.classList.remove('nueva');
+          void a.offsetWidth; // reinicia la animación si se vuelve a marcar
+          a.classList.add('nueva');
+        }
+        a.classList.toggle('hecha', hecha);
+        if (hecha) n++;
+      });
+      total += n;
+      const cuenta = seccion.querySelector<HTMLElement>('[data-cuenta-seccion]');
+      if (cuenta) cuenta.textContent = String(n);
+      seccion.classList.toggle('completa', n > 0 && n === seccion.querySelectorAll('[data-progreso]').length);
+    });
+    const maximo = Number(menu.querySelector<HTMLElement>('[data-total]')!.dataset.total);
+    menu.querySelector('[data-cuenta-total]')!.textContent = String(total);
+    menu.querySelector<HTMLElement>('[data-barra-total]')!.style.width = `${(total / maximo) * 100}%`;
+  }
+
+  document.addEventListener('astro:page-load', pintar);
+  document.addEventListener(EVENTO_PROGRESO, pintar);
+</script>
+
+<style>
+  .menu {
+    position: sticky; top: 0; height: 100vh; overflow-y: auto; overscroll-behavior: contain;
+    padding: 18px 18px 48px; background: transparent; /* deja ver el fondo de objetos */ border-right: 1px solid var(--color-surface-container-high);
+    scrollbar-width: thin; scrollbar-color: var(--color-surface-container-highest) transparent;
+  }
+  .menu-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .menu-marca { display: flex; flex-direction: column; }
+  .menu-lema { font: 500 10px/1 var(--font-telemetry); color: var(--color-on-surface-variant); margin-top: 6px; }
+
+  .menu-buscar {
+    display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 12px; margin-bottom: 22px;
+    border-radius: 10px; border: 1px solid var(--color-surface-container-high); background: var(--color-surface-container-low);
+    color: var(--color-on-surface-variant); font: 14px var(--font-body); cursor: pointer; transition: border-color .15s;
+  }
+  .menu-buscar:hover { border-color: color-mix(in srgb, var(--color-primary-container) 40%, transparent); }
+  .menu-buscar kbd { margin-left: auto; font: 10px var(--font-telemetry); border: 1px solid var(--color-surface-container-highest); border-radius: 4px; padding: 1px 5px; }
+
+  .menu-titulo { display: block; font: 700 11px var(--font-telemetry); letter-spacing: .16em; text-transform: uppercase; color: var(--boton); }
+  .menu-titulo.apoyo { margin-top: 28px; color: var(--color-on-surface-variant); }
+  .menu-cuenta { margin: 5px 0 16px; font-size: 12.5px; color: var(--color-on-surface-variant); }
+  .menu-barra { display: block; height: 4px; margin-top: 6px; border-radius: 3px; background: var(--color-surface-container-high); overflow: hidden; }
+  .menu-barra i { display: block; height: 100%; width: 0; background: var(--boton); transition: width .3s; }
+
+  /* Secciones: estaciones numeradas sobre una línea vertical */
+  .secciones { list-style: none; margin: 0; padding: 0; position: relative; }
+  .secciones::before { content: ''; position: absolute; left: 11px; top: 16px; bottom: 16px; width: 2px; background: var(--color-surface-container-highest); }
+  .seccion summary {
+    list-style: none; display: grid; grid-template-columns: 24px 1fr auto 14px; align-items: center; gap: 10px;
+    padding: 7px 0; cursor: pointer; color: var(--color-on-surface); font: 600 14.5px/1.3 var(--font-body);
+  }
+  .seccion summary::-webkit-details-marker { display: none; }
+  .num {
+    position: relative; z-index: 1; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+    font: 700 11px var(--font-telemetry); background: var(--color-surface-container-lowest); border: 2px solid var(--c); color: var(--c);
+  }
+  .cuenta { font: 500 11px var(--font-telemetry); color: var(--color-on-surface-variant); }
+  .cuenta b { font-weight: 700; color: var(--color-on-surface); }
+  .seccion.completa .cuenta, .seccion.completa .cuenta b { color: var(--color-secondary-container); }
+  .flecha { width: 14px; height: 14px; fill: none; stroke: var(--color-on-surface-variant); stroke-width: 2; transition: transform .2s; }
+  details[open] .flecha { transform: rotate(180deg); }
+
+  .lecciones { list-style: none; margin: 2px 0 10px 34px; padding: 0; }
+  .lecciones a, .apoyo-enlaces a {
+    display: flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 7px;
+    font-size: 14px; line-height: 1.4; color: #cdd8d9; transition: color .15s, background-color .15s;
+  }
+  .lecciones a:hover, .apoyo-enlaces a:hover { color: var(--color-primary); background: var(--color-surface-container-low); }
+  /* Lección estudiada: texto claro y un check verde en un círculo */
+  .lecciones a.hecha { color: var(--color-on-surface); }
+  .lecciones a.hecha::after {
+    content: '✓'; margin-left: auto; flex: none; width: 17px; height: 17px; display: grid; place-items: center; border-radius: 50%;
+    font-size: 11px; font-weight: 800; line-height: 1; color: var(--color-background); background: var(--color-secondary-container);
+  }
+  .lecciones a.nueva::after { animation: check-nuevo .5s cubic-bezier(.3, 1.6, .5, 1); }
+  .lecciones a.nueva { animation: brillo-nuevo 1.2s ease-out; }
+  @keyframes check-nuevo { from { transform: scale(0) rotate(-45deg); } to { transform: none; } }
+  @keyframes brillo-nuevo { from { background: color-mix(in srgb, var(--color-secondary-container) 30%, transparent); } }
+  @media (prefers-reduced-motion: reduce) { .lecciones a.nueva, .lecciones a.nueva::after { animation: none; } }
+  .lecciones a[aria-current], .apoyo-enlaces a[aria-current] {
+    color: var(--color-primary); background: color-mix(in srgb, var(--boton) 14%, transparent);
+  }
+  /* "Para el camino": cada enlace con su icono y su color, para que se note entre las lecciones */
+  .apoyo-enlaces { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .apoyo-enlaces a {
+    gap: 10px; padding: 7px 10px; font-weight: 600; color: var(--color-on-surface);
+    background: color-mix(in srgb, var(--e) 7%, transparent); border: 1px solid color-mix(in srgb, var(--e) 28%, transparent);
+    transition: color .15s, background-color .15s, border-color .15s, box-shadow .15s, translate .15s;
+  }
+  .apoyo-enlaces a:hover, .apoyo-enlaces a[aria-current] {
+    color: var(--e); background: color-mix(in srgb, var(--e) 14%, transparent);
+    border-color: color-mix(in srgb, var(--e) 55%, transparent); box-shadow: 0 0 16px -6px var(--e);
+  }
+  .apoyo-enlaces a:hover { translate: 3px 0; }
+  .apoyo-icono {
+    width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 7px; font-size: 17px; color: var(--e);
+    background: color-mix(in srgb, var(--e) 16%, transparent); box-shadow: 0 0 10px -4px var(--e);
+  }
+  @media (prefers-reduced-motion: reduce) { .apoyo-enlaces a { transition: none; } .apoyo-enlaces a:hover { translate: none; } }
+
+  /* Tablet y teléfono: el menú es un panel que se abre con el botón "Temario" */
+  @media (max-width: 960px) {
+    .menu {
+      position: fixed; inset: 0 auto 0 0; z-index: 60; width: min(320px, 86vw); background: #0d1017; /* en el teléfono se abre sobre el contenido */
+      transform: translateX(-100%); transition: transform .25s ease;
+    }
+    :global(.menu-abierto) .menu { transform: none; box-shadow: 20px 0 60px rgba(0, 0, 0, .5); }
+  }
+</style>

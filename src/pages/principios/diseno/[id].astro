@@ -1,0 +1,22 @@
+---
+// Lección de un principio de diseño.
+import LeccionPrincipio from '../../../components/curso/LeccionPrincipio.astro';
+import { PRINCIPIOS_DISENO, type PrincipioDiseno } from '../../../contenido/diseno';
+
+export function getStaticPaths() {
+  return PRINCIPIOS_DISENO.map((p, i) => ({ params: { id: p.id }, props: { principio: p, numero: i + 1 } }));
+}
+
+interface Props {
+  principio: PrincipioDiseno;
+  numero: number;
+}
+
+const { principio: p, numero } = Astro.props;
+---
+
+<LeccionPrincipio
+  tipo="diseno" id={p.id} nombre={p.nombre} lema={p.lema} definicion={p.definicion} sintoma={p.sintoma} practica={p.practica}
+  antes={p.antes} despues={p.despues} color={p.color} fondo={p.fondo} patrones={p.patrones}
+  insignia={`PRINCIPIO ${String(numero).padStart(2, '0')}`} subtitulo={p.lema}
+/>

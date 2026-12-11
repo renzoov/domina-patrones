@@ -1,0 +1,22 @@
+---
+// Portada del botón "23 patrones": sus secciones con las lecciones.
+import Curso from '../../layouts/Curso.astro';
+import PortadaBoton from '../../components/curso/PortadaBoton.astro';
+import { PATRONES } from '../../data/catalogo';
+import { COMPARACIONES } from '../../contenido/comparaciones';
+
+// Cada tarjeta muestra el problema que resuelve el patrón (o la idea que separa a los que se confunden)
+const resumenes = new Map([
+  ...PATRONES.map((p) => [`patron:${p.slug}`, `“${p.problema}”`] as const),
+  ...COMPARACIONES.map((c) => [`comparacion:${c.id}`, c.idea] as const),
+]);
+---
+
+<Curso title="23 patrones de diseño · domina.patrones" description="Los 23 patrones de diseño clásicos, por categoría, con un caso real, diagrama, código y ejercicios en cada uno." boton="patrones" intensidad={0.1}>
+  <PortadaBoton
+    boton="patrones"
+    titulo="23 patrones de diseño"
+    intro="Soluciones probadas a problemas que se repiten al diseñar software. Cada lección parte de un caso real, muestra el diagrama de clases y el código antes y después, y termina con ejercicios. Están agrupados en tres familias y una sección final con los que más se confunden."
+    resumenes={resumenes}
+  />
+</Curso>

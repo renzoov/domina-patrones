@@ -1,0 +1,118 @@
+---
+// Lección de un principio (de diseño o SOLID): qué dice, su diagrama, cómo reconocer que falta,
+// el código antes y después, cómo aplicarlo en la práctica, en qué patrones se ve y ejercicios.
+import Curso from '../../layouts/Curso.astro';
+import MarcarEstudiado from '../MarcarEstudiado.astro';
+import FranjaDiagrama from './FranjaDiagrama.astro';
+import CuadroEjercicios from './CuadroEjercicios.astro';
+import NavegarLecciones from './NavegarLecciones.astro';
+import { ui } from '../../contenido/ui';
+import { preguntasDe } from '../../contenido/ejercicios/index';
+import { prepararPreguntas } from '../../lib/preparar-ejercicios';
+import { resaltar } from '../../lib/codigo';
+import { nombrePatron, rutaPatron } from '../../data/catalogo';
+import { ubicar } from '../../data/temario';
+
+interface Props {
+  /** 'diseno' o 'solid': da la ruta, el diagrama y el banco de ejercicios. */
+  tipo: 'diseno' | 'solid';
+  id: string;
+  nombre: string;
+  lema: string;
+  definicion: string;
+  sintoma: string;
+  practica: string;
+  antes: string;
+  despues: string;
+  /** Clases de color del principio (texto y fondo con borde). */
+  color: string;
+  fondo: string;
+  /** Texto de la insignia, por ejemplo "PRINCIPIO 01" o "S · SRP". */
+  insignia: string;
+  /** Línea bajo el título (el lema, o el nombre en inglés). */
+  subtitulo: string;
+  /** Slugs de los patrones donde se ve aplicado. */
+  patrones?: string[];
+}
+
+const { tipo, id, nombre, lema, definicion, sintoma, practica, antes, despues, color, fondo, insignia, subtitulo, patrones = [] } = Astro.props;
+const aqui = `/principios/${tipo}/${id}`;
+const { seccion } = ubicar('principios', aqui);
+const [htmlAntes, htmlDespues] = await Promise.all([resaltar(antes), resaltar(despues)]);
+const preguntas = await prepararPreguntas(preguntasDe(tipo, id));
+const enlaces = patrones.map((slug) => ({ nombre: nombrePatron(slug), href: rutaPatron(slug) }));
+---
+
+<Curso title={`${nombre} · ${seccion.titulo} · domina.patrones`} description={definicion} boton="principios">
+  <article class="leccion">
+    <header class="leccion-cabeza flex flex-col gap-4">
+      <nav class="flex flex-wrap items-center gap-2 font-telemetry text-xs text-on-surface-variant" aria-label={ui.ruta}>
+        <a href="/principios" class="hover:text-primary">Principios</a>
+        <span>/</span>
+        <span>{seccion.n} · {seccion.titulo}</span>
+        <span>/</span>
+        <span class={color}>{nombre}</span>
+      </nav>
+
+      <div class="flex flex-col gap-2">
+        <span class={`font-badge text-xs px-2.5 py-1 rounded font-bold border w-fit ${fondo} ${color}`}>{insignia}</span>
+        <h1 class="font-headline text-4xl sm:text-5xl lg:text-[56px] font-bold text-primary leading-tight">{nombre}</h1>
+        <p class="font-telemetry text-sm text-on-surface-variant">{subtitulo}</p>
+      </div>
+      <MarcarEstudiado id={`${tipo}:${id}`} />
+
+      <p class="font-body text-lg text-slate-200 leading-relaxed max-w-4xl">
+        {subtitulo !== lema && <strong class={color}>{lema}. </strong>}{definicion}
+      </p>
+    </header>
+
+    <FranjaDiagrama archivo={`${tipo}-${id}.class.html`} titulo={`Diagrama de clases: ${nombre}`} />
+
+    <div class="leccion-texto flex flex-col gap-10">
+      <section class="tarjeta">
+        <h2 class="text-amber-300"><span class="material-symbols-outlined text-[18px]">warning</span>Cómo reconocer que falta</h2>
+        <p>{sintoma}</p>
+      </section>
+
+      <section class="flex flex-col gap-4" id="codigo">
+        <h2 class="titulo-seccion"><span class="material-symbols-outlined text-primary-container">code</span>Antes y después</h2>
+        <div class="flex flex-col rounded-xl border border-surface-container-high bg-surface-container-low overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-2.5 border-b border-surface-container-high">
+            <span class="font-badge text-[11px] uppercase font-bold text-amber-300 flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">cancel</span>{ui.antesIncumple}</span>
+            <span class="font-badge text-[10px] text-on-surface-variant">TypeScript</span>
+          </div>
+          <div class="shiki-wrapper shiki-plano" set:html={htmlAntes}></div>
+        </div>
+        <div class="flex flex-col rounded-xl border border-surface-container-high bg-surface-container-low overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-2.5 border-b border-surface-container-high">
+            <span class="font-badge text-[11px] uppercase font-bold text-secondary-container flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">check_circle</span>{ui.despuesCumple}</span>
+            <span class="font-badge text-[10px] text-on-surface-variant">TypeScript</span>
+          </div>
+          <div class="shiki-wrapper shiki-plano" set:html={htmlDespues}></div>
+        </div>
+      </section>
+
+      <section class="tarjeta">
+        <h2 class="text-primary-container"><span class="material-symbols-outlined text-[18px]">lightbulb</span>En la práctica</h2>
+        <p>{practica}</p>
+      </section>
+
+      {enlaces.length > 0 && (
+        <section class="flex flex-col gap-4">
+          <h2 class="titulo-seccion"><span class="material-symbols-outlined text-primary-container">category</span>Lo verás en estos patrones</h2>
+          <div class="flex flex-wrap gap-2">
+            {enlaces.map((x) => (
+              <a href={x.href} class="px-3.5 py-1.5 rounded-full bg-surface-container-low border border-surface-container-high hover:border-primary-container/40 font-code text-sm text-slate-200 transition-colors">{x.nombre}</a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <NavegarLecciones boton="principios" aqui={aqui} />
+    </div>
+
+    <aside class="leccion-practica" aria-label="Ejercicios de la lección">
+      <CuadroEjercicios preguntas={preguntas} color={seccion.color} />
+    </aside>
+  </article>
+</Curso>

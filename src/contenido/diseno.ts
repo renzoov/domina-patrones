@@ -1,10 +1,12 @@
 // Contenido de la página "Principios de diseño": las ideas generales que están detrás de SOLID y de los patrones.
 
-interface PrincipioDiseno {
+export interface PrincipioDiseno {
   id: string;
   icono: string;
   nombre: string;
   lema: string;
+  /** Frase de la tarjeta de la lección en la portada /principios. */
+  resumen: string;
   definicion: string;
   sintoma: string;
   practica: string;
@@ -29,6 +31,7 @@ export const PRINCIPIOS_DISENO: PrincipioDiseno[] = [
     id: 'encapsular', icono: 'swap_horiz',
     nombre: 'Encapsula lo que varía',
     lema: 'Separa lo que cambia de lo estable',
+    resumen: 'Aísla lo que cambia con frecuencia detrás de una forma estable de usarlo.',
     definicion: 'Identifica qué partes de tu código cambian con frecuencia y sácalas a su propio lugar, detrás de una forma estable de usarlas. Así, cuando cambien (y van a cambiar), el resto del sistema ni se entera.',
     sintoma: 'Cada campaña comercial obliga a abrir la función que cierra las ventas del mes para tocar la tabla de comisiones. Un cambio de porcentajes termina rompiendo el redondeo del total, que no tenía nada que ver.',
     practica: 'Es el principio detrás de casi todos los patrones: cada uno aísla un tipo de variación distinto (qué objeto se crea, qué algoritmo se usa, qué estado está activo...). Pregúntate siempre: "¿qué va a cambiar aquí y con qué frecuencia?".',
@@ -64,6 +67,7 @@ export const reglaVerano: ReglaComision = {
     id: 'interfaces', icono: 'cable',
     nombre: 'Programa contra interfaces, no contra implementaciones',
     lema: 'Depende de lo que hace, no de quién lo hace',
+    resumen: 'Depende del contrato (qué operaciones ofrece algo), no de la clase concreta que lo implementa.',
     definicion: 'Declara tus variables, parámetros y dependencias usando el tipo más general que te sirva (una interfaz o una clase base), no una clase concreta. "Interfaz" aquí significa el contrato: qué operaciones ofrece algo, sin importar cómo las implementa.',
     sintoma: 'El servicio de adjuntos recibe un ClienteS3 y usa métodos propios de ese SDK. Para guardar en disco local durante las pruebas, o migrar a otro proveedor, hay que reescribir el servicio.',
     practica: 'No hace falta crear una interfaz por cada clase. Úsalo donde esperas más de una implementación o donde quieres probar con un sustituto. Es la base práctica del principio de inversión de dependencias (la D de SOLID).',
@@ -96,6 +100,7 @@ export class ServicioAdjuntos {
     id: 'composicion', icono: 'extension',
     nombre: 'Prefiere la composición sobre la herencia',
     lema: 'Arma comportamientos, no árboles de clases',
+    resumen: 'Obtén comportamiento combinando objetos que delegan entre sí, en lugar de heredarlo.',
     definicion: 'En lugar de obtener comportamiento heredándolo de una clase padre, obtenlo teniendo otros objetos que lo hacen (y delegando en ellos). La herencia fija las combinaciones al compilar; la composición permite combinarlas libremente, incluso en tiempo de ejecución.',
     sintoma: 'Aparecen clases como ReportePdfFirmado, ReporteExcelFirmado, ReportePdfFirmadoComprimido... Cada nueva opción multiplica las subclases, y un cambio en la clase base afecta a todas a la vez.',
     practica: 'La herencia sigue siendo válida cuando hay una relación "es un" estable y la subclase cumple todo el contrato de la base. El problema aparece cuando la usas solo para reutilizar código o para combinar opciones independientes.',
@@ -129,6 +134,7 @@ new Reporte(new FormatoPdf(), [new Firma(certificado), new Compresion()]);`,
     id: 'acoplamiento', icono: 'link_off',
     nombre: 'Busca un acoplamiento débil',
     lema: 'Que los objetos sepan poco unos de otros',
+    resumen: 'Cada objeto conoce lo mínimo de los demás, para que sus cambios no lo afecten.',
     definicion: 'Dos objetos que colaboran deberían conocer lo mínimo el uno del otro: qué pueden pedirse, no cómo funcionan por dentro. Cuanto menos sabe un objeto de otro, menos le afectan sus cambios.',
     sintoma: 'Para registrar una devolución, el módulo de inventario llama directamente a la contabilidad, al servicio de correo y al panel de métricas. Agregar un cuarto interesado obliga a modificar inventario, y una caída del correo bloquea las devoluciones.',
     practica: 'Acoplamiento débil no es cero acoplamiento: algo tiene que conectar las piezas. La idea es que esa conexión pase por contratos pequeños y estables (una interfaz, un evento) y no por los detalles internos de cada módulo.',
@@ -160,6 +166,7 @@ eventos.suscribir('devolucion-registrada', (e) => contabilidad.emitirNotaCredito
     id: 'demeter', icono: 'forum',
     nombre: 'Principio del menor conocimiento',
     lema: 'Habla solo con tus vecinos cercanos',
+    resumen: 'Pide lo que necesitas a tus colaboradores directos, sin atravesarlos para llegar a otros objetos.',
     definicion: 'También llamado Ley de Demeter. Un método solo debería llamar a métodos de su propio objeto, de los parámetros que recibe, de los objetos que crea y de sus atributos directos. No debería "atravesar" objetos para llegar a los objetos de otros.',
     sintoma: 'Cadenas como pedido.cliente.direccion.distrito.zonaReparto. Si cambia cómo se guarda la dirección, se rompen decenas de lugares que no tenían nada que ver con direcciones.',
     practica: 'No se trata de contar puntos: encadenar métodos de un mismo objeto (un builder, un array con map y filter) no lo incumple. Lo que evita es depender de la estructura interna de objetos ajenos. La solución es pedirle al objeto que tienes que haga el trabajo, o que te dé directamente lo que necesitas.',

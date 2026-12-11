@@ -1,0 +1,66 @@
+---
+// Portada del botón "Ejemplos": los 23 patrones, por categoría, con el código en 8 lenguajes.
+import Curso from '../../layouts/Curso.astro';
+import PortadaBoton from '../../components/curso/PortadaBoton.astro';
+import { PATRONES } from '../../data/catalogo';
+import { LENGUAJES } from '../../data/lenguajes';
+
+const resumenes = new Map(PATRONES.map((p) => [`ejemplo:${p.slug}`, `“${p.problema}”`] as const));
+const lenguajes = LENGUAJES.map((l) => l.nombre).join(', ');
+---
+
+<Curso title="Ejemplos en 8 lenguajes · domina.patrones" description={`Los 23 patrones de diseño escritos de forma idiomática en ${lenguajes}.`} boton="ejemplos" intensidad={0.1}>
+  <PortadaBoton
+    boton="ejemplos"
+    titulo="Los 23 patrones en tu lenguaje"
+    intro={`El mismo caso de cada patrón escrito de forma idiomática en ${LENGUAJES.length} lenguajes: ${lenguajes}. Cada versión usa lo que su lenguaje ofrece (interfaces, traits, funciones de primera clase, generadores), no una traducción literal del código TypeScript. Elige un patrón para ver su código.`}
+    resumenes={resumenes}
+  >
+    <section class="preferencia" data-preferencia-lenguaje>
+      <p class="preferencia-titulo"><span class="material-symbols-outlined text-[18px]">code_blocks</span>¿En qué lenguaje quieres ver los ejemplos?</p>
+      <div class="preferencia-opciones">
+        {LENGUAJES.map((l) => (
+          <button type="button" class="opcion" data-lenguaje={l.id} aria-pressed={l.id === 'typescript' ? 'true' : 'false'}>{l.nombre}</button>
+        ))}
+      </div>
+      <p class="preferencia-nota">Se recuerda en este navegador: cada ejemplo se abre en ese lenguaje y puedes cambiarlo en cualquier momento.</p>
+    </section>
+  </PortadaBoton>
+</Curso>
+
+<style>
+  .preferencia {
+    display: flex; flex-direction: column; gap: 12px; max-width: 980px; padding: 18px 20px; border-radius: 14px;
+    background: rgb(252 211 77 / .06); border: 1px solid rgb(252 211 77 / .3); box-shadow: 0 0 24px -14px rgb(252 211 77 / .6);
+  }
+  .preferencia-titulo { display: flex; align-items: center; gap: 8px; margin: 0; font: 700 12px var(--font-badge); letter-spacing: .12em; text-transform: uppercase; color: #fcd34d; }
+  .preferencia-opciones { display: flex; flex-wrap: wrap; gap: 6px; }
+  .opcion {
+    padding: 7px 14px; border-radius: 9px; cursor: pointer; font: 600 14px var(--font-code); color: var(--color-on-surface-variant);
+    background: rgba(13, 15, 20, .7); border: 1px solid var(--color-surface-container-high); transition: color .15s, background-color .15s, border-color .15s;
+  }
+  .opcion:hover { color: var(--color-primary); border-color: rgb(252 211 77 / .5); }
+  .opcion[aria-pressed='true'] { color: var(--color-background); background: #fcd34d; border-color: #fcd34d; box-shadow: 0 0 16px -4px rgb(252 211 77 / .7); }
+  .preferencia-nota { margin: 0; font-size: 13.5px; color: var(--color-on-surface-variant); }
+</style>
+
+<script>
+  // Misma clave que el selector de cada ejemplo. ?lenguaje=<id> (por ejemplo, desde el buscador) lo elige.
+  const CLAVE = 'domina-patrones:lenguaje';
+  document.addEventListener('astro:page-load', () => {
+    const raiz = document.querySelector<HTMLElement>('[data-preferencia-lenguaje]');
+    if (!raiz) return;
+    const opciones = [...raiz.querySelectorAll<HTMLButtonElement>('[data-lenguaje]')];
+    const existe = (id: string | null) => Boolean(id && opciones.some((o) => o.dataset.lenguaje === id));
+    const marcar = (id: string) => opciones.forEach((o) => o.setAttribute('aria-pressed', String(o.dataset.lenguaje === id)));
+    const guardar = (id: string) => { try { localStorage.setItem(CLAVE, id); } catch { /* sin almacenamiento */ } };
+
+    const deUrl = new URLSearchParams(location.search).get('lenguaje');
+    let guardado: string | null = null;
+    try { guardado = localStorage.getItem(CLAVE); } catch { /* sin almacenamiento */ }
+    if (existe(deUrl)) { guardar(deUrl!); marcar(deUrl!); }
+    else if (existe(guardado)) marcar(guardado!);
+
+    opciones.forEach((o) => o.addEventListener('click', () => { guardar(o.dataset.lenguaje!); marcar(o.dataset.lenguaje!); }));
+  });
+</script>

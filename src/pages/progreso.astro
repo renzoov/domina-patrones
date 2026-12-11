@@ -1,0 +1,229 @@
+---
+// Mi progreso: cuántas lecciones marcaste como estudiadas en cada tema y sección, y tu mejor
+// resultado en cada examen. Todo sale del navegador (src/lib/progreso.ts y src/lib/ejercicios.ts).
+import Curso from '../layouts/Curso.astro';
+import { ui } from '../contenido/ui';
+import { BOTONES } from '../data/temario';
+import { SECCIONES } from '../contenido/ejercicios/index';
+
+const total = BOTONES.reduce((n, b) => n + b.secciones.reduce((m, s) => m + s.lecciones.length, 0), 0);
+const ids = BOTONES.flatMap((b) => b.secciones.flatMap((s) => s.lecciones.map((l) => l.progreso)));
+---
+
+<Curso title="Mi progreso · domina.patrones" description="Las lecciones que marcaste como estudiadas y tus mejores resultados en los exámenes." boton="poo" inicio intensidad={0.1} noIndex>
+  <div class="pagina" data-progreso-pagina data-ids={JSON.stringify(ids)}>
+    <header class="cabeza">
+      <nav class="flex items-center gap-2 font-telemetry text-xs text-on-surface-variant" aria-label={ui.ruta}>
+        <a href="/" class="hover:text-primary">{ui.inicio}</a>
+        <span>/</span>
+        <span class="text-secondary-container">Mi progreso</span>
+      </nav>
+      <span class="etiqueta"><i aria-hidden="true"></i>Para el camino</span>
+      <h1 class="font-headline text-4xl sm:text-5xl font-bold text-primary leading-tight">Mi progreso</h1>
+      <p class="font-body text-lg text-slate-200 max-w-4xl leading-relaxed">
+        Cada lección que marcas como estudiada suma aquí. El progreso se guarda solo en este navegador: no hace falta cuenta,
+        pero si cambias de navegador o borras sus datos, empiezas de cero.
+      </p>
+    </header>
+
+    <section class="resumen" aria-label="Resumen">
+      <div class="anillo" style="--p: 0" data-anillo>
+        <span><b data-total-hechas>0</b>de {total}</span>
+      </div>
+      <div class="flex flex-col gap-2">
+        <h2 class="font-headline text-2xl font-bold text-slate-100">Lecciones estudiadas</h2>
+        <p class="font-body text-[15px] text-slate-200 leading-relaxed" data-mensaje>Aún no marcas ninguna lección. Empieza por <a href="/poo">POO</a>: al final de cada lección encontrarás el botón para marcarla.</p>
+        <p class="font-body text-[15px] text-slate-200" data-siguiente hidden></p>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class="titulo-seccion"><span class="material-symbols-outlined text-secondary-container">menu_book</span>Por tema</h2>
+      <div class="temas">
+        {BOTONES.map((b) => {
+          const n = b.secciones.reduce((m, s) => m + s.lecciones.length, 0);
+          return (
+            <article class="tema" style={`--c:${b.color}`} data-tema>
+              <div class="tema-cabeza">
+                <a href={b.href} class="tema-titulo"><span class="led" aria-hidden="true"></span>{b.titulo}</a>
+                <span class="tema-cuenta"><b data-hechas>0</b>/{n}</span>
+              </div>
+              <div class="barra"><i data-barra></i></div>
+              <ol class="secciones">
+                {b.secciones.map((s) => (
+                  <li style={`--s:${s.color}`} data-seccion={JSON.stringify(s.lecciones.map((l) => l.progreso))}>
+                    <span class="num">{s.n}</span>
+                    <span class="nombre">{s.titulo}</span>
+                    <span class="mini"><i data-barra></i></span>
+                    <span class="cuenta"><b data-hechas>0</b>/{s.lecciones.length}</span>
+                  </li>
+                ))}
+              </ol>
+              <span hidden data-lecciones={JSON.stringify(b.secciones.flatMap((s) => s.lecciones.map((l) => ({ id: l.progreso, titulo: l.titulo, href: l.href }))))}></span>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class="titulo-seccion"><span class="material-symbols-outlined text-primary-container">quiz</span>Exámenes finales</h2>
+      <div class="examenes">
+        {SECCIONES.map((s) => (
+          <a href={`/ejercicios/${s.id}`} class="examen" style={`--c:${s.tono}`} data-examen={s.id}>
+            <span class="material-symbols-outlined text-[22px]" style="color: var(--c)">{s.icono}</span>
+            <span class="flex flex-col">
+              <span class="font-body text-[15px] font-semibold text-slate-100">{s.titulo}</span>
+              <span class="font-telemetry text-xs text-on-surface-variant" data-mejor>Sin intentos todavía</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="borrar">
+      <p class="font-body text-sm text-on-surface-variant">¿Quieres empezar de nuevo? Esto desmarca todas las lecciones (los resultados de los exámenes se conservan).</p>
+      <button type="button" data-borrar class="boton-borrar">
+        <span class="material-symbols-outlined text-[18px]">restart_alt</span>Desmarcar todas las lecciones
+      </button>
+    </section>
+  </div>
+</Curso>
+
+<style>
+  .pagina { display: flex; flex-direction: column; gap: 40px; max-width: calc(1300px + 2 * clamp(16px, 3vw, 40px)); padding: 26px clamp(16px, 3vw, 40px) 72px; }
+  .cabeza { position: relative; display: flex; flex-direction: column; gap: 14px; }
+  .cabeza::before {
+    content: ''; position: absolute; inset: -40px 0 auto -20px; height: 340px; z-index: -1; pointer-events: none;
+    background: radial-gradient(closest-side, rgb(0 254 102 / .1), transparent);
+  }
+  .etiqueta {
+    display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 4px 12px; border-radius: 999px;
+    font: 700 11px var(--font-badge); letter-spacing: .12em; text-transform: uppercase; color: var(--color-secondary-container);
+    background: rgb(0 254 102 / .08); border: 1px solid rgb(0 254 102 / .3);
+  }
+  .etiqueta i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+
+  .resumen {
+    display: flex; align-items: center; gap: 28px; flex-wrap: wrap; padding: 24px 28px; border-radius: 18px;
+    background: color-mix(in srgb, var(--color-secondary-container) 6%, rgba(13, 15, 20, .88));
+    border: 1px solid rgb(0 254 102 / .28); box-shadow: 0 0 30px -16px rgb(0 254 102 / .6);
+  }
+  .resumen :global(a) { color: var(--color-secondary-container); text-decoration: underline; text-underline-offset: 3px; }
+  .anillo {
+    --p: 0; width: 130px; height: 130px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center;
+    background: conic-gradient(var(--color-secondary-container) calc(var(--p) * 1%), var(--color-surface-container-high) 0);
+  }
+  .anillo span {
+    width: 106px; height: 106px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #0d1017; font: 12px var(--font-telemetry); color: var(--color-on-surface-variant);
+  }
+  .anillo b { font: 700 34px var(--font-headline); color: var(--color-on-surface); line-height: 1; }
+
+  .temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .tema {
+    display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 16px;
+    background: color-mix(in srgb, var(--c) 6%, rgba(13, 15, 20, .88)); border: 1px solid color-mix(in srgb, var(--c) 28%, transparent);
+  }
+  .tema-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .tema-titulo { display: flex; align-items: center; gap: 10px; font: 700 20px var(--font-headline); color: var(--color-on-surface); }
+  .tema-titulo:hover { color: var(--c); }
+  .led { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+  .tema-cuenta { font: 13px var(--font-code); color: var(--color-on-surface-variant); }
+  .tema-cuenta b, .cuenta b { color: var(--color-on-surface); }
+  .barra { height: 6px; border-radius: 999px; background: var(--color-surface-container-high); overflow: hidden; }
+  .barra i, .mini i { display: block; height: 100%; width: 0; background: var(--c); border-radius: inherit; transition: width .5s ease-out; }
+  .secciones { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .secciones li { display: grid; grid-template-columns: 22px minmax(0, 1fr) 70px 42px; align-items: center; gap: 10px; }
+  .num {
+    width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 11px var(--font-code);
+    color: var(--s); border: 1.5px solid var(--s);
+  }
+  .nombre { font-size: 14px; color: rgb(226 232 240); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini { height: 4px; border-radius: 999px; background: var(--color-surface-container-high); overflow: hidden; }
+  .mini i { background: var(--s); }
+  .cuenta { font: 12px var(--font-code); color: var(--color-on-surface-variant); text-align: right; }
+
+  .examenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .examen {
+    display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px;
+    background: color-mix(in srgb, var(--c) 6%, rgba(13, 15, 20, .85)); border: 1px solid color-mix(in srgb, var(--c) 28%, transparent);
+    transition: border-color .15s, translate .15s;
+  }
+  .examen:hover { border-color: color-mix(in srgb, var(--c) 60%, transparent); translate: 0 -2px; }
+
+  .borrar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 20px; border-top: 1px solid var(--color-surface-container-high); }
+  .boton-borrar {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+    font: 500 13px var(--font-body); color: #fda4af; background: rgb(253 164 175 / .06); border: 1px solid rgb(253 164 175 / .35);
+  }
+  .boton-borrar:hover { background: rgb(253 164 175 / .12); }
+  @media (prefers-reduced-motion: reduce) { .barra i, .mini i { transition: none; } }
+</style>
+
+<script>
+  import { EVENTO_PROGRESO, leerProgreso, reiniciar } from '../lib/progreso';
+  import { claveMejor, leerJson, type Resultado } from '../lib/ejercicios';
+
+  interface Leccion { id: string; titulo: string; href: string }
+
+  function pintar() {
+    const raiz = document.querySelector<HTMLElement>('[data-progreso-pagina]');
+    if (!raiz) return;
+    const hechas = leerProgreso();
+    const ids = JSON.parse(raiz.dataset.ids!) as string[];
+    const nHechas = ids.filter((id) => hechas.has(id)).length;
+    const pct = ids.length ? Math.round((nHechas / ids.length) * 100) : 0;
+
+    raiz.querySelector<HTMLElement>('[data-anillo]')!.style.setProperty('--p', String(pct));
+    raiz.querySelector('[data-total-hechas]')!.textContent = String(nHechas);
+
+    let siguiente: Leccion | undefined;
+    raiz.querySelectorAll<HTMLElement>('[data-tema]').forEach((tema) => {
+      const lecciones = JSON.parse(tema.querySelector<HTMLElement>('[data-lecciones]')!.dataset.lecciones!) as Leccion[];
+      const n = lecciones.filter((l) => hechas.has(l.id)).length;
+      tema.querySelector('.tema-cuenta [data-hechas]')!.textContent = String(n);
+      tema.querySelector<HTMLElement>('.barra [data-barra]')!.style.width = `${(n / lecciones.length) * 100}%`;
+      if (!siguiente) siguiente = lecciones.find((l) => !hechas.has(l.id));
+      tema.querySelectorAll<HTMLElement>('[data-seccion]').forEach((s) => {
+        const deSeccion = JSON.parse(s.dataset.seccion!) as string[];
+        const m = deSeccion.filter((id) => hechas.has(id)).length;
+        s.querySelector('[data-hechas]')!.textContent = String(m);
+        s.querySelector<HTMLElement>('[data-barra]')!.style.width = `${(m / deSeccion.length) * 100}%`;
+      });
+    });
+
+    const mensaje = raiz.querySelector<HTMLElement>('[data-mensaje]')!;
+    const sig = raiz.querySelector<HTMLElement>('[data-siguiente]')!;
+    mensaje.dataset.inicial ??= mensaje.innerHTML;
+    if (nHechas === 0) mensaje.innerHTML = mensaje.dataset.inicial;
+    else {
+      mensaje.textContent = nHechas === ids.length
+        ? '¡Terminaste todo el curso! Repasa con los exámenes finales cuando quieras.'
+        : `Llevas el ${pct} % del curso.`;
+    }
+    sig.hidden = !siguiente || nHechas === 0;
+    if (siguiente && nHechas > 0) {
+      sig.replaceChildren('Siguiente lección sin marcar: ');
+      const a = document.createElement('a');
+      a.href = siguiente.href;
+      a.textContent = `${siguiente.titulo} →`;
+      sig.append(a);
+    }
+
+    raiz.querySelectorAll<HTMLElement>('[data-examen]').forEach((e) => {
+      const mejor = leerJson<Resultado | null>(claveMejor(e.dataset.examen!), null);
+      if (mejor) e.querySelector('[data-mejor]')!.textContent = `Mejor resultado: ${mejor.aciertos}/${mejor.total}`;
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const raiz = document.querySelector<HTMLElement>('[data-progreso-pagina]');
+    if (!raiz) return;
+    pintar();
+    raiz.querySelector('[data-borrar]')?.addEventListener('click', () => {
+      if (confirm('¿Desmarcar todas las lecciones estudiadas? No se puede deshacer.')) reiniciar(JSON.parse(raiz.dataset.ids!) as string[]);
+    });
+  });
+  document.addEventListener(EVENTO_PROGRESO, pintar);
+</script>

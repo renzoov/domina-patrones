@@ -7,17 +7,17 @@ import { chromium } from 'playwright';
 
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:4321';
 
-const FIXED_PAGES = ['/principios/solid', '/fundamentos/poo'];
-
 async function checkDiagrams() {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1440, height: 1200 } });
   let failures = 0;
 
-  // Las páginas de patrones se descubren desde los enlaces del catálogo de inicio
-  await page.goto(BASE_URL + '/', { waitUntil: 'networkidle' });
-  const patternPages = await page.$$eval('a[href^="/patrones/"]', (as) => [...new Set(as.map((a) => a.getAttribute('href')))]);
-  const PAGES = [...FIXED_PAGES, ...patternPages];
+  // Las lecciones se descubren desde las tarjetas de las portadas de POO, Principios y 23 patrones
+  const PAGES = [];
+  for (const portada of ['/poo', '/principios', '/patrones']) {
+    await page.goto(BASE_URL + portada, { waitUntil: 'networkidle' });
+    PAGES.push(...(await page.$$eval('a.carta', (as) => as.map((a) => a.getAttribute('href')))));
+  }
 
   for (const path of PAGES) {
     const url = BASE_URL + path;

@@ -1,4 +1,4 @@
-// Genera los 30 diagramas de clases de domina.patrones con Archify (interfaz en español)
+// Genera los diagramas de clases de domina.patrones con Archify (interfaz en español)
 // y los copia a public/diagrams con el estilo de ajuste al iframe (ajuste-diagramas.html).
 // Requiere la skill Archify en .claude/skills/archify (no se versiona).
 //
@@ -48,6 +48,38 @@ const diagrama = (slug, title, subtitle, types, relationships) => ({
 });
 
 const DIAGRAMAS = [
+  // ── POO: antes de empezar ──
+  diagrama('poo-clases-objetos', 'Clases, objetos e interfaces', 'La interfaz dice qué se puede hacer; la clase dice cómo y guarda los datos; cada objeto es un ejemplar con sus propios valores', [
+    T('pagable', 'Pagable', 'interface', 'El contrato: qué se puede hacer', 0, 0, { methods: [abs('pagar', 'monto: number', 'boolean')] }),
+    T('cuenta', 'CuentaBancaria', 'class', 'El molde: datos y comportamiento', 0, 2, {
+      attributes: [at('titular', 'string'), at('saldo', 'number')],
+      methods: [m('depositar', 'monto: number'), m('pagar', 'monto: number', 'boolean'), m('verSaldo', '', 'number')],
+    }),
+    T('ana', 'cuentaDeAna', 'record', 'Un objeto: titular "Ana", saldo 500', 1, 1),
+    T('luis', 'cuentaDeLuis', 'record', 'Otro objeto: titular "Luis", saldo 80', 1, 3),
+  ], [
+    R('cuenta', 'pagable', 'realization', 'cumple'),
+    R('ana', 'cuenta', 'dependency', 'se crea con new'),
+    R('luis', 'cuenta', 'dependency', 'se crea con new'),
+  ]),
+
+  diagrama('poo-diagramas-uml', 'Cómo leer un diagrama de clases', 'Las seis líneas que vas a encontrar en todos los diagramas de patrones', [
+    T('figura', 'Figura', 'abstract', 'Clase abstracta: nombre en cursiva', 0, 1, { attributes: [at('color', 'string', 'protected')], methods: [abs('area', '', 'number'), m('describir', '', 'string')] }),
+    T('dibujable', 'Dibujable', 'interface', 'Interfaz: solo el contrato', 0, 3, { methods: [abs('dibujar', 'lienzo: Lienzo')] }),
+    T('circulo', 'Circulo', 'class', 'Hereda de Figura y cumple Dibujable', 1, 2, { attributes: [at('radio', 'number')], methods: [m('area', '', 'number'), m('dibujar', 'lienzo: Lienzo')] }),
+    T('lienzo', 'Lienzo', 'class', 'Solo se usa en un método', 1, 4, { methods: [m('trazar', 'puntos: Punto[]')] }),
+    T('plano', 'Plano', 'class', 'Agrupa figuras que viven por su cuenta', 2, 0, { attributes: [at('figuras', 'Figura[]')], methods: [m('agregar', 'f: Figura')] }),
+    T('centro', 'Punto', 'record', 'Nace y muere con su círculo', 2, 2, { attributes: [at('x', 'number', 'public'), at('y', 'number', 'public')] }),
+    T('estilo', 'Estilo', 'class', 'Se conoce de forma duradera', 2, 4, { attributes: [at('grosor', 'number')] }),
+  ], [
+    R('circulo', 'figura', 'inheritance', 'hereda'),
+    R('circulo', 'dibujable', 'realization', 'implementa'),
+    R('circulo', 'lienzo', 'dependency', 'usa'),
+    R('plano', 'figura', 'aggregation', 'agrupa'),
+    R('circulo', 'centro', 'composition', 'es dueño de'),
+    R('circulo', 'estilo', 'association', 'conoce'),
+  ]),
+
   // ───────── POO ─────────
   diagrama('poo-pilares', 'Los 4 pilares de la POO', 'Abstracción, encapsulamiento, herencia y polimorfismo en las clases de los ejemplos', [
     T('almacenamiento', 'Almacenamiento', 'interface', 'Abstracción: solo lo esencial', 0, 0, { methods: [abs('subir', 'nombre, contenido', 'Promise<string>'), abs('urlDe', 'id: string', 'string')] }),
@@ -61,6 +93,40 @@ const DIAGRAMAS = [
   ], [
     R('gestor', 'almacenamiento', 'association', 'depende de'),
     R('slack', 'notificador', 'inheritance'),
+    R('tarjeta', 'medio', 'realization'),
+    R('saldo', 'medio', 'realization'),
+  ]),
+
+  // Un diagrama por pilar, con las clases del ejemplo de código de cada lección (src/contenido/poo.ts)
+  diagrama('poo-abstraccion', 'Abstracción', 'El gestor trabaja con la idea de "almacenamiento", no con un proveedor concreto', [
+    T('gestor', 'GestorComprobantes', 'class', 'Usa la abstracción', 0, 0, { attributes: [at('almacenamiento', 'Almacenamiento')], methods: [m('guardar', 'nombre, pdf', 'Promise<string>')] }),
+    T('almacenamiento', 'Almacenamiento', 'interface', 'Solo lo esencial', 0, 1, { methods: [abs('subir', 'nombre, contenido', 'Promise<string>'), abs('urlDe', 'id: string', 'string')] }),
+  ], [
+    R('gestor', 'almacenamiento', 'association', 'depende de'),
+  ]),
+
+  diagrama('poo-encapsulamiento', 'Encapsulamiento', 'El estado es privado: solo se cambia a través de los métodos públicos', [
+    T('cuenta', 'CuentaBancaria', 'class', 'Protege su saldo', 0, 0, {
+      attributes: [at('saldo', 'number'), at('movimientos', 'Movimiento[]')],
+      methods: [m('retirar', 'monto: number'), m('obtenerSaldo', '', 'number')],
+    }),
+    T('movimiento', 'Movimiento', 'record', 'Se registra en cada retiro', 0, 1, { attributes: [at('fecha', 'Date', 'public'), at('monto', 'number', 'public')] }),
+  ], [
+    R('cuenta', 'movimiento', 'composition', 'registra'),
+  ]),
+
+  diagrama('poo-herencia', 'Herencia', 'La subclase reutiliza el formato de la base y especializa el envío', [
+    T('notificador', 'Notificador', 'abstract', 'Clase base', 0, 0, { methods: [mp('formatear', 'titulo, cuerpo', 'string'), abs('enviar', 'destino, mensaje', 'Promise<void>')] }),
+    T('slack', 'NotificadorSlack', 'class', 'Especializa', 1, 0, { attributes: [at('webhookUrl', 'string')], methods: [m('enviar', 'canal, texto', 'Promise<void>')] }),
+  ], [
+    R('slack', 'notificador', 'inheritance'),
+  ]),
+
+  diagrama('poo-polimorfismo', 'Polimorfismo', 'El mismo mensaje, cobrar(), y cada medio de pago responde a su manera', [
+    T('medio', 'MedioDePago', 'interface', 'Un mensaje', 0, 0.5, { methods: [abs('cobrar', 'monto: number', 'Promise<void>')] }),
+    T('tarjeta', 'PagoTarjeta', 'class', 'Autoriza con la pasarela', 1, 0, { methods: [m('cobrar', 'monto: number', 'Promise<void>')] }),
+    T('saldo', 'PagoSaldo', 'class', 'Descuenta del saldo a favor', 1, 1, { methods: [m('cobrar', 'monto: number', 'Promise<void>')] }),
+  ], [
     R('tarjeta', 'medio', 'realization'),
     R('saldo', 'medio', 'realization'),
   ]),
@@ -79,6 +145,99 @@ const DIAGRAMAS = [
     R('cuentaUsuario', 'perfil', 'association', 'conoce'),
     R('equipo', 'ingeniero', 'aggregation', 'agrupa'),
     R('orden', 'linea', 'composition', 'es dueña de'),
+  ]),
+
+  // Un diagrama por relación, con el par de clases del ejemplo de código de cada lección
+  diagrama('poo-dependencia', 'Dependencia', 'La calculadora llega como parámetro de emitir() y no se guarda', [
+    T('generador', 'GeneradorFactura', 'class', 'Usa a la calculadora un momento', 0, 0, { methods: [m('emitir', 'items, pais, calculadora', 'Factura')] }),
+    T('calculadora', 'CalculadoraImpuestos', 'class', 'Solo se usa en emitir()', 0, 1, { methods: [m('tasaPara', 'pais: string', 'number')] }),
+  ], [
+    R('generador', 'calculadora', 'dependency', 'usa'),
+  ]),
+
+  diagrama('poo-asociacion', 'Asociación', 'La cuenta guarda una referencia al perfil; los dos viven por separado', [
+    T('cuentaUsuario', 'CuentaUsuario', 'class', 'Conoce al perfil', 0, 0, { attributes: [at('perfil', 'PerfilPublico')], methods: [m('actualizarBiografia', 'texto: string')] }),
+    T('perfil', 'PerfilPublico', 'class', 'Vive por separado', 0, 1, { methods: [m('cambiarBiografia', 'texto: string')] }),
+  ], [
+    R('cuentaUsuario', 'perfil', 'association', 'conoce'),
+  ]),
+
+  diagrama('poo-agregacion', 'Agregación', 'El equipo agrupa ingenieros que existen antes y después de él', [
+    T('equipo', 'EquipoDesarrollo', 'class', 'El todo', 0, 0, { attributes: [at('integrantes', 'Ingeniero[]')], methods: [m('habilidades', '', 'string[]')] }),
+    T('ingeniero', 'Ingeniero', 'class', 'Existe sin el equipo', 0, 1, { attributes: [at('habilidades', 'string[]', 'public')] }),
+  ], [
+    R('equipo', 'ingeniero', 'aggregation', 'agrupa'),
+  ]),
+
+  diagrama('poo-composicion', 'Composición', 'La orden crea sus líneas y es dueña de ellas: sin la orden no existen', [
+    T('orden', 'OrdenCompra', 'class', 'El todo, dueño de sus partes', 0, 0, { attributes: [at('lineas', 'LineaOrden[]')], methods: [m('agregarProducto', 'id, cantidad, precio')] }),
+    T('linea', 'LineaOrden', 'record', 'No existe sin su orden', 0, 1, { attributes: [at('productoId', 'string', 'public'), at('cantidad', 'number', 'public'), at('precio', 'number', 'public')] }),
+  ], [
+    R('orden', 'linea', 'composition', 'es dueña de'),
+  ]),
+
+  // ───────── Principios de diseño ─────────
+  diagrama('diseno-encapsular', 'Encapsula lo que varía', 'El cierre de mes es lo estable; la regla de comisión, lo que cambia cada campaña', [
+    T('cierre', 'CierreDeMes', 'class', 'Lo estable: no se toca', 0, 0, { methods: [m('cerrarMes', 'ventas, regla', 'Resumen')] }),
+    T('regla', 'ReglaComision', 'interface', 'Forma estable de usar lo que varía', 0, 2, { methods: [abs('calcular', 'venta: Venta', 'number')] }),
+    T('estandar', 'ReglaEstandar', 'class', 'La regla de siempre', 1, 1, { methods: [m('calcular', 'venta: Venta', 'number')] }),
+    T('verano', 'ReglaVerano', 'class', 'Campaña nueva: solo se agrega', 1, 3, { methods: [m('calcular', 'venta: Venta', 'number')] }),
+  ], [
+    R('cierre', 'regla', 'dependency', 'usa'),
+    R('estandar', 'regla', 'realization'),
+    R('verano', 'regla', 'realization'),
+  ]),
+
+  diagrama('diseno-interfaces', 'Programa contra interfaces', 'El servicio solo conoce el contrato AlmacenArchivos; S3 o la memoria son detalles intercambiables', [
+    T('servicio', 'ServicioAdjuntos', 'class', 'Depende del contrato', 0, 0, { attributes: [at('almacen', 'AlmacenArchivos')], methods: [m('adjuntar', 'ticketId, archivo', 'Promise<void>')] }),
+    T('almacen', 'AlmacenArchivos', 'interface', 'Qué hace, no quién lo hace', 0, 2, { methods: [abs('guardar', 'ruta, datos', 'Promise<void>')] }),
+    T('s3', 'AlmacenS3', 'class', 'En producción', 1, 1, { methods: [m('guardar', 'ruta, datos', 'Promise<void>')] }),
+    T('memoria', 'AlmacenEnMemoria', 'class', 'En las pruebas', 1, 3, { methods: [m('guardar', 'ruta, datos', 'Promise<void>')] }),
+  ], [
+    R('servicio', 'almacen', 'association', 'usa'),
+    R('s3', 'almacen', 'realization'),
+    R('memoria', 'almacen', 'realization'),
+  ]),
+
+  diagrama('diseno-composicion', 'Composición sobre herencia', 'El reporte se arma con piezas: un formato y una lista de pasos finales que se combinan libremente', [
+    T('reporte', 'Reporte', 'class', 'Combina piezas en vez de heredar', 0, 2, { attributes: [at('formato', 'Formato'), at('pasos', 'PasoFinal[]')], methods: [m('exportar', 'datos: Fila[]', 'Uint8Array')] }),
+    T('formato', 'Formato', 'interface', 'En qué formato se genera', 0, 0.5, { methods: [abs('generar', 'datos: Fila[]', 'Uint8Array')] }),
+    T('paso', 'PasoFinal', 'interface', 'Qué se hace al final', 0, 3.5, { methods: [abs('aplicar', 'archivo', 'Uint8Array')] }),
+    T('pdf', 'FormatoPdf', 'class', 'Una opción', 1, 0, { methods: [m('generar', 'datos: Fila[]', 'Uint8Array')] }),
+    T('excel', 'FormatoExcel', 'class', 'Otra opción', 1, 1, { methods: [m('generar', 'datos: Fila[]', 'Uint8Array')] }),
+    T('firma', 'Firma', 'class', 'Se combina con cualquier formato', 1, 3, { attributes: [at('certificado', 'Certificado')], methods: [m('aplicar', 'archivo', 'Uint8Array')] }),
+    T('compresion', 'Compresion', 'class', 'Y con cualquier otro paso', 1, 4, { methods: [m('aplicar', 'archivo', 'Uint8Array')] }),
+  ], [
+    R('reporte', 'formato', 'association', 'tiene un'),
+    R('reporte', 'paso', 'aggregation', 'tiene varios'),
+    R('pdf', 'formato', 'realization'),
+    R('excel', 'formato', 'realization'),
+    R('firma', 'paso', 'realization'),
+    R('compresion', 'paso', 'realization'),
+  ]),
+
+  diagrama('diseno-acoplamiento', 'Acoplamiento débil', 'Inventario solo publica un evento; cada interesado se suscribe sin que Inventario lo conozca', [
+    T('inventario', 'Inventario', 'class', 'Solo anuncia lo que pasó', 0, 0, { attributes: [at('eventos', 'BusEventos')], methods: [m('registrarDevolucion', 'item: Item')] }),
+    T('bus', 'BusEventos', 'interface', 'El contrato pequeño que los une', 0, 2, { methods: [abs('publicar', 'evento: Evento'), abs('suscribir', 'tipo, manejador')] }),
+    T('contabilidad', 'Contabilidad', 'class', 'Emite la nota de crédito', 1, 1, { methods: [m('emitirNotaCredito', 'item: Item')] }),
+    T('correo', 'ServicioCorreo', 'class', 'Avisa al cliente', 1, 2, { methods: [m('avisarCliente', 'pedidoId: string')] }),
+    T('metricas', 'PanelMetricas', 'class', 'Cuenta devoluciones', 1, 3, { methods: [m('incrementar', 'nombre: string')] }),
+  ], [
+    R('inventario', 'bus', 'association', 'publica en'),
+    R('contabilidad', 'bus', 'dependency', 'se suscribe'),
+    R('correo', 'bus', 'dependency', 'se suscribe'),
+    R('metricas', 'bus', 'dependency', 'se suscribe'),
+  ]),
+
+  diagrama('diseno-demeter', 'Principio del menor conocimiento', 'El despacho le pregunta al pedido; cada objeto delega en su vecino directo sin atravesar a los demás', [
+    T('despacho', 'Despacho', 'class', 'Solo habla con el pedido', 0, 0, { methods: [m('asignarRepartidor', 'pedido: Pedido', 'Repartidor')] }),
+    T('pedido', 'Pedido', 'class', 'Responde por su cliente', 0, 1, { attributes: [at('cliente', 'Cliente')], methods: [m('zonaReparto', '', 'Zona')] }),
+    T('cliente', 'Cliente', 'class', 'Responde por su dirección', 0, 2, { attributes: [at('direccion', 'Direccion')], methods: [m('zonaReparto', '', 'Zona')] }),
+    T('direccion', 'Direccion', 'class', 'Conoce su distrito', 0, 3, { attributes: [at('distrito', 'Distrito')], methods: [m('zonaReparto', '', 'Zona')] }),
+  ], [
+    R('despacho', 'pedido', 'dependency', 'le pregunta'),
+    R('pedido', 'cliente', 'association', 'delega en'),
+    R('cliente', 'direccion', 'association', 'delega en'),
   ]),
 
   // ───────── SOLID ─────────

@@ -5095,6 +5095,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .header { margin-bottom: 1rem !important; }
   .diagram-container { padding: 1rem !important; padding-bottom: calc(1rem + var(--archify-nav-reserve, 0px)) !important; }
   .cards { margin-top: 1rem !important; }
+  /* Textos secundarios más claros en el tema oscuro (los grises de Archify se ven apagados sobre el fondo de la web) */
+  html[data-theme="dark"], html[data-theme="dark"][data-preset] {
+    --text-muted: #cbd5e1 !important; --text-dim: #94a3b8 !important; --text-faint: #b4c0ce !important; --arrow: #b6c2d2 !important;
+    --toolbar-text: #f1f5f9 !important;
+  }
 </style>
 </head>
 <body>

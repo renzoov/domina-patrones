@@ -7,7 +7,7 @@ interface Solucion {
   codigo: string;
 }
 
-interface Comparacion {
+export interface Comparacion {
   id: string;
   /** Slugs de los patrones comparados, en el orden de las columnas. */
   patrones: string[];
@@ -33,7 +33,7 @@ export const COMPARACIONES: Comparacion[] = [
   {
     id: 'strategy-state',
     patrones: ['strategy', 'state'],
-    idea: 'Los dos delegan en un objeto intercambiable. En Strategy lo elige quien usa el objeto; en State el objeto cambia solo según lo que le pasa.',
+    idea: 'Los dos delegan en un objeto intercambiable. En Strategy lo elige alguien de fuera; en State el objeto lo cambia por sí mismo según lo que le pasa.',
     caso: 'Un estacionamiento emite un ticket a cada auto que entra. Hay dos cosas que varían: la tarifa (por hora, plana de día completo o de abonado) y la etapa del ticket (abierto, pagado o cerrado). Son dos problemas distintos dentro del mismo objeto.',
     filas: [
       {
@@ -222,7 +222,7 @@ const cotizador = new ConSeguro(new ConRecargoCombustible(base), 500);`,
   {
     id: 'facade-mediator',
     patrones: ['facade', 'mediator'],
-    idea: 'Los dos ponen un objeto en medio de muchos otros. Facade simplifica el uso de un subsistema que no la conoce; Mediator coordina a componentes que solo hablan con él.',
+    idea: 'Los dos ponen un objeto en medio de muchos otros. Facade simplifica el uso de un subsistema, y sus clases ni saben que existe; Mediator coordina a componentes que solo hablan con él y no entre sí.',
     caso: 'Recursos humanos da de alta a una persona nueva. En el servidor hay que tocar planilla, accesos, correo corporativo y equipos. En la pantalla, el formulario tiene campos que dependen unos de otros: el área limita los cargos y el cargo fija el rango de sueldo.',
     filas: [
       {
@@ -371,7 +371,7 @@ function despachar(venta: Venta, documentos: DocumentosPais) {
   {
     id: 'command-strategy',
     patrones: ['command', 'strategy'],
-    idea: 'Los dos convierten un comportamiento en un objeto. Strategy son formas distintas de hacer lo mismo; Command son acciones distintas que se pueden guardar, encolar o deshacer.',
+    idea: 'Los dos convierten un comportamiento en un objeto. Las estrategias son formas distintas de hacer la misma tarea; los comandos son acciones distintas que se pueden guardar, encolar o deshacer.',
     caso: 'Un panel de e-commerce procesa las fotos de los productos. Por un lado, la imagen final se puede comprimir en WebP, AVIF o JPEG. Por otro, el usuario aplica ediciones (recortar, rotar, poner marca de agua) y quiere poder deshacerlas.',
     filas: [
       {
@@ -426,7 +426,7 @@ class EditorImagen {
       },
       {
         patron: 'strategy',
-        explicacion: 'Comprimir siempre produce el mismo resultado (un archivo listo para publicar); solo cambia el algoritmo. No hay nada que deshacer ni encolar.',
+        explicacion: 'Comprimir siempre cumple la misma tarea (dejar la imagen lista para publicar); solo cambia el algoritmo con que se hace. No hay nada que deshacer ni encolar.',
         codigo: `interface Compresor {
   comprimir(imagen: Imagen): Uint8Array;
 }

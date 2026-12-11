@@ -1,0 +1,8 @@
+# Rutas de la versión anterior de la web → rutas nuevas (Cloudflare Pages).
+# El navegador conserva el #ancla al seguir la redirección, y la portada de destino abre
+# la lección que nombra (por ejemplo, /fundamentos/poo#herencia → /poo/pilares/herencia).
+/fundamentos/poo         /poo                          301
+/principios/diseno       /principios                   301
+/principios/solid        /principios                   301
+/comparaciones           /patrones                     301
+/lenguajes/:lenguaje     /ejemplos?lenguaje=:lenguaje  301

@@ -1,0 +1,86 @@
+---
+// Lección de un pilar de la POO: qué es, su diagrama, el ejemplo en código, por qué importa y ejercicios.
+import Curso from '../../../layouts/Curso.astro';
+import MarcarEstudiado from '../../../components/MarcarEstudiado.astro';
+import FranjaDiagrama from '../../../components/curso/FranjaDiagrama.astro';
+import CuadroEjercicios from '../../../components/curso/CuadroEjercicios.astro';
+import NavegarLecciones from '../../../components/curso/NavegarLecciones.astro';
+import { ENCABEZADO as e, PILARES, type Pilar } from '../../../contenido/poo';
+import { ui } from '../../../contenido/ui';
+import { preguntasDe } from '../../../contenido/ejercicios/index';
+import { prepararPreguntas } from '../../../lib/preparar-ejercicios';
+import { resaltar } from '../../../lib/codigo';
+import { ubicar } from '../../../data/temario';
+
+export function getStaticPaths() {
+  return PILARES.map((p, i) => ({ params: { id: p.id }, props: { pilar: p, numero: i + 1 } }));
+}
+
+interface Props {
+  pilar: Pilar;
+  numero: number;
+}
+
+const { pilar, numero } = Astro.props;
+const aqui = `/poo/pilares/${pilar.id}`;
+const { seccion } = ubicar('poo', aqui);
+const codigo = await resaltar(pilar.codigo);
+const preguntas = await prepararPreguntas(preguntasDe('poo', pilar.id));
+
+const TONO = {
+  primario: 'text-primary-container',
+  secundario: 'text-secondary-container',
+  aviso: 'text-amber-300',
+};
+// Íconos que ya usa la web (src/lib/iconos.ts no detecta los que se eligen en tiempo de ejecución)
+const ICONO = { primario: 'lightbulb', secundario: 'warning', aviso: 'check_circle' };
+---
+
+<Curso title={`${pilar.nombre} · ${e.titulo} · domina.patrones`} description={pilar.explicacion.replace(/<[^>]+>/g, '')} boton="poo">
+  <article class="leccion">
+    <header class="leccion-cabeza flex flex-col gap-4">
+      <nav class="flex flex-wrap items-center gap-2 font-telemetry text-xs text-on-surface-variant" aria-label={ui.ruta}>
+        <a href="/poo" class="hover:text-primary">POO</a>
+        <span>/</span>
+        <span>{seccion.n} · {seccion.titulo}</span>
+        <span>/</span>
+        <span class="text-secondary-container">{pilar.nombre}</span>
+      </nav>
+
+      <div class="flex flex-col gap-2">
+        <span class={`font-badge text-xs px-2.5 py-1 rounded font-bold border w-fit ${pilar.estilo}`}>PILAR {String(numero).padStart(2, '0')}</span>
+        <h1 class="font-headline text-4xl sm:text-5xl lg:text-[56px] font-bold text-primary leading-tight">{pilar.nombre}</h1>
+        <p class="font-telemetry text-sm text-on-surface-variant">{pilar.lema}</p>
+      </div>
+      <MarcarEstudiado id={`poo:${pilar.id}`} />
+
+      <p class="font-body text-lg text-slate-200 leading-relaxed max-w-4xl" set:html={pilar.explicacion} />
+    </header>
+
+    <FranjaDiagrama archivo={`poo-${pilar.id}.class.html`} titulo={`Diagrama de clases: ${pilar.nombre}`} />
+
+    <div class="leccion-texto flex flex-col gap-10">
+      <section class="flex flex-col gap-4" id="codigo">
+        <h2 class="titulo-seccion"><span class="material-symbols-outlined text-primary-container">code</span>El ejemplo en código</h2>
+        <div class="flex flex-col rounded-xl border border-surface-container-high bg-surface-container-low overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-2.5 border-b border-surface-container-high">
+            <span class="font-badge text-[11px] uppercase font-bold text-secondary-container">{pilar.nombre}</span>
+            <span class="font-badge text-[10px] text-on-surface-variant">TypeScript</span>
+          </div>
+          <div class="shiki-wrapper shiki-plano" set:html={codigo}></div>
+        </div>
+      </section>
+
+      <section class="tarjeta">
+        <h2 class={TONO[pilar.nota.tono]}><span class="material-symbols-outlined text-[18px]">{ICONO[pilar.nota.tono]}</span>{pilar.nota.titulo}</h2>
+        <p set:html={pilar.nota.texto} />
+      </section>
+
+      <NavegarLecciones boton="poo" aqui={aqui} />
+    </div>
+
+    <aside class="leccion-practica" aria-label="Ejercicios de la lección">
+      <CuadroEjercicios preguntas={preguntas} color={seccion.color} />
+    </aside>
+  </article>
+</Curso>

@@ -1,0 +1,139 @@
+---
+// Lección de "Antes de empezar": los conceptos de base (clases, objetos, interfaces y la notación UML),
+// con su diagrama, el código de ejemplo y ejercicios.
+import Curso from '../../../layouts/Curso.astro';
+import MarcarEstudiado from '../../../components/MarcarEstudiado.astro';
+import FranjaDiagrama from '../../../components/curso/FranjaDiagrama.astro';
+import CuadroEjercicios from '../../../components/curso/CuadroEjercicios.astro';
+import NavegarLecciones from '../../../components/curso/NavegarLecciones.astro';
+import { BASES, LINEAS_UML, type Base } from '../../../contenido/poo';
+import { ui } from '../../../contenido/ui';
+import { preguntasDe } from '../../../contenido/ejercicios/index';
+import { prepararPreguntas } from '../../../lib/preparar-ejercicios';
+import { resaltar } from '../../../lib/codigo';
+import { ubicar } from '../../../data/temario';
+
+export function getStaticPaths() {
+  return BASES.map((b, i) => ({ params: { id: b.id }, props: { base: b, numero: i + 1 } }));
+}
+
+interface Props {
+  base: Base;
+  numero: number;
+}
+
+const { base, numero } = Astro.props;
+const aqui = `/poo/bases/${base.id}`;
+const { seccion } = ubicar('poo', aqui);
+const codigo = await resaltar(base.codigo);
+const preguntas = await prepararPreguntas(preguntasDe('poo', base.id));
+const conTabla = base.id === 'diagramas-uml';
+---
+
+<Curso title={`${base.nombre} · POO · domina.patrones`} description={base.resumen} boton="poo">
+  <article class="leccion" style={`--c:${seccion.color}`}>
+    <header class="leccion-cabeza flex flex-col gap-4">
+      <nav class="flex flex-wrap items-center gap-2 font-telemetry text-xs text-on-surface-variant" aria-label={ui.ruta}>
+        <a href="/poo" class="hover:text-primary">POO</a>
+        <span>/</span>
+        <span>{seccion.n} · {seccion.titulo}</span>
+        <span>/</span>
+        <span style="color: var(--c)">{base.nombre}</span>
+      </nav>
+
+      <div class="flex flex-col gap-2">
+        <span class="insignia">BASE {String(numero).padStart(2, '0')}</span>
+        <h1 class="font-headline text-4xl sm:text-5xl lg:text-[56px] font-bold text-primary leading-tight">{base.nombre}</h1>
+        <p class="font-telemetry text-sm text-on-surface-variant">{base.lema}</p>
+      </div>
+      <MarcarEstudiado id={`poo:${base.id}`} />
+
+      <p class="font-body text-lg text-slate-200 leading-relaxed max-w-4xl" set:html={base.explicacion} />
+    </header>
+
+    <FranjaDiagrama archivo={`poo-${base.id}.class.html`} titulo={`Diagrama de clases: ${base.nombre}`} />
+
+    <div class="leccion-texto flex flex-col gap-10">
+      <section class="flex flex-col gap-4">
+        <h2 class="titulo-seccion"><span class="material-symbols-outlined text-primary-container">school</span>Las piezas</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {base.piezas.map((p) => (
+            <div class="tarjeta">
+              <h3 class="text-primary-container"><span class="material-symbols-outlined text-[18px]">{p.icono}</span>{p.termino}</h3>
+              <p set:html={p.texto} />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {conTabla && (
+        <section class="flex flex-col gap-4">
+          <h2 class="titulo-seccion"><span class="material-symbols-outlined text-tertiary-fixed-dim">conversion_path</span>Las seis líneas</h2>
+          <div class="overflow-x-auto rounded-xl border border-surface-container-high bg-[rgba(13,15,20,.85)]">
+            <table class="lineas">
+              <thead><tr><th>Cómo se dibuja</th><th>Relación</th><th>Qué significa</th><th>En el diagrama</th></tr></thead>
+              <tbody>
+                {LINEAS_UML.map((l) => (
+                  <tr>
+                    <td>
+                      <svg viewBox="0 0 120 24" width="120" height="24" aria-hidden="true">
+                        <line x1="4" y1="12" x2={l.punta === 'flecha' ? 112 : 98} y2="12" stroke="currentColor" stroke-width="2" stroke-dasharray={l.linea === 'discontinua' ? '6 4' : undefined} />
+                        {l.punta === 'triangulo' && <path d="M98 4 L114 12 L98 20 Z" fill="#0d1017" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />}
+                        {l.punta === 'flecha' && <path d="M102 5 L114 12 L102 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />}
+                        {l.punta === 'rombo-hueco' && <path d="M98 12 L106 6 L114 12 L106 18 Z" fill="#0d1017" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />}
+                        {l.punta === 'rombo-lleno' && <path d="M98 12 L106 6 L114 12 L106 18 Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />}
+                      </svg>
+                    </td>
+                    <td class="nombre">{l.nombre}</td>
+                    <td>{l.significa}</td>
+                    <td class="ejemplo">{l.ejemplo}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="font-body text-sm text-on-surface-variant">El rombo siempre va del lado del que "tiene" (el todo), y el triángulo del lado de la clase madre o la interfaz.</p>
+        </section>
+      )}
+
+      <section class="flex flex-col gap-4" id="codigo">
+        <h2 class="titulo-seccion"><span class="material-symbols-outlined text-primary-container">code</span>{base.tituloCodigo}</h2>
+        <div class="flex flex-col rounded-xl border border-surface-container-high bg-surface-container-low overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-2.5 border-b border-surface-container-high">
+            <span class="font-badge text-[11px] uppercase font-bold text-secondary-container">{base.nombre}</span>
+            <span class="font-badge text-[10px] text-on-surface-variant">TypeScript</span>
+          </div>
+          <div class="shiki-wrapper shiki-plano" set:html={codigo}></div>
+        </div>
+      </section>
+
+      <section class="tarjeta">
+        <h2 class="text-secondary-container"><span class="material-symbols-outlined text-[18px]">lightbulb</span>{base.nota.titulo}</h2>
+        <p set:html={base.nota.texto} />
+      </section>
+
+      <NavegarLecciones boton="poo" aqui={aqui} />
+    </div>
+
+    <aside class="leccion-practica" aria-label="Ejercicios de la lección">
+      <CuadroEjercicios preguntas={preguntas} color={seccion.color} />
+    </aside>
+  </article>
+</Curso>
+
+<style>
+  .insignia {
+    width: fit-content; padding: 4px 10px; border-radius: 6px; font: 700 12px var(--font-badge); color: var(--c);
+    background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+  }
+  .lineas { width: 100%; min-width: 640px; border-collapse: collapse; text-align: left; font-size: 14px; }
+  .lineas th {
+    padding: 12px 16px; font: 700 11px var(--font-badge); letter-spacing: .08em; text-transform: uppercase;
+    color: var(--color-on-surface-variant); border-bottom: 1px solid var(--color-surface-container-high);
+  }
+  .lineas td { padding: 12px 16px; color: rgb(226 232 240); border-bottom: 1px solid var(--color-surface-container-high); vertical-align: middle; }
+  .lineas tr:last-child td { border-bottom: 0; }
+  .lineas td:first-child { color: var(--color-tertiary-fixed-dim); }
+  .lineas .nombre { font-weight: 700; color: var(--color-on-surface); white-space: nowrap; }
+  .lineas .ejemplo { font: 13px var(--font-code); color: var(--color-primary-container); white-space: nowrap; }
+</style>

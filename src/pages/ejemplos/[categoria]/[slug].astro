@@ -1,0 +1,158 @@
+---
+// Ejemplo de un patrón: el mismo caso escrito en los 8 lenguajes, con un selector que recuerda
+// el lenguaje elegido (en este navegador) y acepta ?lenguaje=<id> en la URL.
+import Curso from '../../../layouts/Curso.astro';
+import MarcarEstudiado from '../../../components/MarcarEstudiado.astro';
+import BloqueCodigo from '../../../components/BloqueCodigo.astro';
+import NavegarLecciones from '../../../components/curso/NavegarLecciones.astro';
+import { ui } from '../../../contenido/ui';
+import { PATRONES, rutaPatron } from '../../../data/catalogo';
+import { LENGUAJES, ejemplo, nombreArchivo } from '../../../data/lenguajes';
+import { rutaEjemplo, ubicar } from '../../../data/temario';
+
+export function getStaticPaths() {
+  return PATRONES.map((p) => ({ params: { categoria: p.category, slug: p.slug }, props: { patron: p } }));
+}
+
+interface Props {
+  patron: (typeof PATRONES)[number];
+}
+
+const { patron: p } = Astro.props;
+const aqui = rutaEjemplo(p.slug);
+const { seccion, indice } = ubicar('ejemplos', aqui);
+const versiones = LENGUAJES.map((l) => ({ lenguaje: l, archivo: nombreArchivo(l, p.slug), ejemplo: ejemplo(l, p.slug) }));
+---
+
+<Curso title={`${p.name} en 8 lenguajes · Ejemplos · domina.patrones`} description={`El patrón ${p.name} escrito de forma idiomática en ${LENGUAJES.map((l) => l.nombre).join(', ')}.`} boton="ejemplos">
+  <article class="leccion sin-practica" style={`--c:${seccion.color}`}>
+    <header class="leccion-cabeza flex flex-col gap-4">
+      <nav class="flex flex-wrap items-center gap-2 font-telemetry text-xs text-on-surface-variant" aria-label={ui.ruta}>
+        <a href="/ejemplos" class="hover:text-primary">Ejemplos</a>
+        <span>/</span>
+        <span>{seccion.n} · {seccion.titulo}</span>
+        <span>/</span>
+        <span style="color: var(--c)">{p.name}</span>
+      </nav>
+
+      <div class="flex flex-col gap-2">
+        <span class="insignia">{p.categoryLabel.toUpperCase()} · {String(indice + 1).padStart(2, '0')}</span>
+        <h1 class="font-headline text-4xl sm:text-5xl lg:text-[56px] font-bold text-primary leading-tight">{p.name}</h1>
+        <p class="font-telemetry text-sm text-on-surface-variant">El mismo caso en {LENGUAJES.length} lenguajes, escrito como se escribe en cada uno</p>
+      </div>
+      <MarcarEstudiado id={`ejemplo:${p.slug}`} />
+
+      <p class="problema">“{p.problema}”</p>
+      <a href={rutaPatron(p.slug)} class="ver-leccion">
+        <span class="material-symbols-outlined text-[18px]">school</span><span>¿Cómo funciona {p.name}? Ver la lección con el caso, el diagrama y los ejercicios <span aria-hidden="true">→</span></span>
+      </a>
+    </header>
+
+    <div class="leccion-texto flex flex-col gap-8">
+      <section class="flex flex-col gap-4" data-ejemplos>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="titulo-seccion"><span class="material-symbols-outlined text-primary-container">code_blocks</span>Elige el lenguaje</h2>
+          <span class="font-telemetry text-xs text-on-surface-variant">Se recuerda en este navegador para todos los ejemplos</span>
+        </div>
+
+        <div class="lenguajes" role="tablist" aria-label="Lenguaje del ejemplo">
+          {versiones.map(({ lenguaje: l }, i) => (
+            <button type="button" role="tab" class="lenguaje" id={`pestana-${l.id}`} aria-controls={`panel-${l.id}`}
+              aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-lenguaje={l.id}>{l.nombre}</button>
+          ))}
+        </div>
+
+        {versiones.map(({ lenguaje: l, archivo, ejemplo: ej }, i) => (
+          <div role="tabpanel" id={`panel-${l.id}`} aria-labelledby={`pestana-${l.id}`} data-panel-lenguaje={l.id} hidden={i !== 0} class="flex flex-col gap-3">
+            <div class="rasgos">
+              <span class="rasgos-desc">{l.desc}</span>
+              {l.rasgos.map((r) => <span class="rasgo">{r}</span>)}
+            </div>
+            <BloqueCodigo lenguaje={l} archivo={archivo} ejemplo={ej} />
+          </div>
+        ))}
+      </section>
+
+      <NavegarLecciones boton="ejemplos" aqui={aqui} />
+    </div>
+  </article>
+</Curso>
+
+<style>
+  .insignia {
+    width: fit-content; padding: 4px 10px; border-radius: 6px; font: 700 12px var(--font-badge); color: var(--c);
+    background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+  }
+  .problema {
+    margin: 0; max-width: 64rem; padding: 12px 16px; border-radius: 12px; font-size: 16px; font-style: italic; color: rgb(253 230 138 / .9);
+    background: rgb(252 211 77 / .07); border: 1px solid rgb(252 211 77 / .3); box-shadow: 0 0 24px -14px rgb(252 211 77 / .6);
+  }
+  .ver-leccion {
+    display: inline-flex; align-items: flex-start; gap: 8px; width: fit-content;
+    font: 600 14px var(--font-body); color: var(--color-primary-container);
+  }
+  .ver-leccion:hover { color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; }
+
+  .lenguajes { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px; width: fit-content; max-width: 100%; border-radius: 12px; background: rgba(13, 15, 20, .85); border: 1px solid var(--color-surface-container-high); }
+  .lenguaje {
+    padding: 8px 14px; border-radius: 9px; cursor: pointer; border: 0; background: transparent;
+    font: 600 14px var(--font-code); color: var(--color-on-surface-variant); transition: color .15s, background-color .15s, box-shadow .15s;
+  }
+  .lenguaje:hover { color: var(--color-primary); background: rgba(255, 255, 255, .05); }
+  .lenguaje[aria-selected='true'] {
+    color: var(--color-background); background: #fcd34d; box-shadow: 0 0 16px -4px rgb(252 211 77 / .7);
+  }
+  .lenguaje:focus-visible { outline: 2px solid #fcd34d; outline-offset: 2px; }
+
+  .rasgos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .rasgos-desc { margin-right: 4px; font-size: 14px; color: rgb(226 232 240); }
+  .rasgo {
+    padding: 2px 10px; border-radius: 999px; font: 11.5px var(--font-telemetry); color: #fcd34d;
+    background: rgb(252 211 77 / .08); border: 1px solid rgb(252 211 77 / .25);
+  }
+</style>
+
+<script>
+  // Selector de lenguaje: se guarda en este navegador y vale para todos los ejemplos.
+  // Un enlace con ?lenguaje=<id> (por ejemplo, desde la lección del patrón) lo elige y lo guarda.
+  const CLAVE = 'domina-patrones:lenguaje';
+
+  document.addEventListener('astro:page-load', () => {
+    const raiz = document.querySelector<HTMLElement>('[data-ejemplos]');
+    if (!raiz) return;
+    const pestanas = [...raiz.querySelectorAll<HTMLButtonElement>('[data-lenguaje]')];
+    const paneles = [...raiz.querySelectorAll<HTMLElement>('[data-panel-lenguaje]')];
+    const existe = (id: string | null) => Boolean(id && pestanas.some((p) => p.dataset.lenguaje === id));
+
+    const elegir = (id: string, guardar: boolean, enfocar = false) => {
+      pestanas.forEach((p) => {
+        const activa = p.dataset.lenguaje === id;
+        p.setAttribute('aria-selected', String(activa));
+        p.tabIndex = activa ? 0 : -1;
+        if (activa && enfocar) p.focus();
+      });
+      paneles.forEach((panel) => { panel.hidden = panel.dataset.panelLenguaje !== id; });
+      if (guardar) {
+        try { localStorage.setItem(CLAVE, id); } catch { /* sin almacenamiento: solo dura esta visita */ }
+      }
+    };
+
+    const deUrl = new URLSearchParams(location.search).get('lenguaje');
+    let guardado: string | null = null;
+    try { guardado = localStorage.getItem(CLAVE); } catch { /* sin almacenamiento */ }
+    if (existe(deUrl)) elegir(deUrl!, true);
+    else if (existe(guardado)) elegir(guardado!, false);
+
+    pestanas.forEach((p, i) => {
+      p.addEventListener('click', () => elegir(p.dataset.lenguaje!, true));
+      // Flechas izquierda/derecha, Inicio y Fin para moverse entre pestañas
+      p.addEventListener('keydown', (e) => {
+        const destino = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: pestanas.length - 1 }[e.key];
+        if (destino === undefined) return;
+        e.preventDefault();
+        const siguiente = pestanas[(destino + pestanas.length) % pestanas.length];
+        elegir(siguiente.dataset.lenguaje!, true, true);
+      });
+    });
+  });
+</script>

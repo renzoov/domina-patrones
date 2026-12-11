@@ -10,7 +10,9 @@ const site = process.env.SITE_URL || 'https://domina-patrones.pages.dev';
 // https://astro.build/config
 export default defineConfig({
   site,
-  integrations: site ? [sitemap({ filter: (pagina) => !pagina.includes('/404') })] : [],
+  integrations: site ? [sitemap({ filter: (pagina) => !pagina.includes('/404') && !pagina.includes('/progreso') })] : [],
+  // El CSS va dentro de cada página: es poco (unos 10 KB) y así no bloquea el primer dibujo con otra petición
+  build: { inlineStylesheets: 'always' },
   vite: {
     plugins: [tailwindcss()],
   },

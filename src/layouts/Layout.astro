@@ -3,7 +3,7 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import { META } from '../contenido/inicio';
 import Buscador from '../components/Buscador.astro';
-import { URL_ICONOS } from '../lib/iconos';
+import '../lib/iconos';
 
 interface Props {
 	title?: string;
@@ -47,22 +47,11 @@ const imagen = absoluta('/og.png');
 		<meta name="twitter:description" content={description} />
 		{imagen && <meta name="twitter:image" content={imagen} />}
 
-		<!-- Preconnect fonts -->
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-		<!-- Google Fonts: Space Grotesk, Geist, JetBrains Mono y Bricolage Grotesque (solo las letras del nombre) -->
-		<link
-			href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
-			rel="stylesheet"
-		/>
-		<link
-			href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&text=domina.patrones&display=swap"
-			rel="stylesheet"
-		/>
-
-		<!-- Material Symbols: solo los íconos que usa la web (ver src/lib/iconos.ts) -->
-		<link href={URL_ICONOS} rel="stylesheet" />
+		<!-- Fuentes propias (public/fuentes): se precargan las que se ven al abrir cualquier página -->
+		<link rel="preload" href="/fuentes/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fuentes/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fuentes/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fuentes/iconos.woff2" as="font" type="font/woff2" crossorigin />
 
 		<!-- Transiciones animadas entre páginas (View Transitions) -->
 		<ClientRouter />
@@ -120,8 +109,27 @@ const imagen = absoluta('/og.png');
 
 			// Los diagramas pesan (cada uno ejecuta bastante JavaScript): se cargan al acercarse a ellos.
 			// Su alto ya viene reservado por DiagramaArchify, así que cargarlos no mueve la página.
+			// La carga espera a que la persona use la página (desplazarse, tocar, mover el ratón o una tecla), o a
+			// que pasen unos segundos: así el primer dibujo y la lectura del texto no compiten con el diagrama.
+			let listo = false;
+			const pendientes: (() => void)[] = [];
+			const soltar = () => {
+				if (listo) return;
+				listo = true;
+				pendientes.splice(0).forEach((fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200)));
+			};
+			for (const evento of ['scroll', 'pointerdown', 'pointermove', 'touchstart', 'keydown', 'wheel']) {
+				addEventListener(evento, soltar, { once: true, passive: true });
+			}
+			addEventListener('load', () => setTimeout(soltar, 6000), { once: true });
+			const enReposo = (fn: () => void) => {
+				if (listo) ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
+				else pendientes.push(fn);
+			};
 			const cargar = (frame: HTMLIFrameElement) => {
-				if (!frame.src && frame.dataset.src) frame.src = frame.dataset.src;
+				enReposo(() => {
+					if (!frame.src && frame.dataset.src) frame.src = frame.dataset.src;
+				});
 			};
 			const cercania = 'IntersectionObserver' in window
 				? new IntersectionObserver((entradas, observador) => {
@@ -130,7 +138,7 @@ const imagen = absoluta('/og.png');
 						observador.unobserve(entrada.target);
 						cargar(entrada.target as HTMLIFrameElement);
 					}
-				}, { rootMargin: '400px 0px' })
+				}, { rootMargin: '250px 0px' })
 				: null;
 
 			// Con View Transitions el script se carga una sola vez: se reaplica en cada navegación.

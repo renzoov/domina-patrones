@@ -1,0 +1,121 @@
+---
+// Lección de una relación entre clases: qué es, su diagrama, cómo se dibuja en UML, el código,
+// dónde queda en la escala de acoplamiento y ejercicios.
+import Curso from '../../../layouts/Curso.astro';
+import MarcarEstudiado from '../../../components/MarcarEstudiado.astro';
+import FranjaDiagrama from '../../../components/curso/FranjaDiagrama.astro';
+import CuadroEjercicios from '../../../components/curso/CuadroEjercicios.astro';
+import NavegarLecciones from '../../../components/curso/NavegarLecciones.astro';
+import { ENCABEZADO as e, RELACIONES, type Relacion } from '../../../contenido/poo';
+import { ui } from '../../../contenido/ui';
+import { preguntasDe } from '../../../contenido/ejercicios/index';
+import { prepararPreguntas } from '../../../lib/preparar-ejercicios';
+import { resaltar } from '../../../lib/codigo';
+import { ubicar } from '../../../data/temario';
+
+export function getStaticPaths() {
+  return RELACIONES.map((r, i) => ({ params: { id: r.id }, props: { relacion: r, numero: i + 1 } }));
+}
+
+interface Props {
+  relacion: Relacion;
+  numero: number;
+}
+
+const { relacion: r, numero } = Astro.props;
+const aqui = `/poo/relaciones/${r.id}`;
+const { seccion } = ubicar('poo', aqui);
+const codigo = await resaltar(r.codigo);
+const preguntas = await prepararPreguntas(preguntasDe('poo', r.id));
+// La nota de generalización y realización cierra la sección, en la última relación
+const esUltima = numero === RELACIONES.length;
+---
+
+<Curso title={`${r.nombre} · ${e.titulo} · domina.patrones`} description={r.texto} boton="poo">
+  <article class="leccion">
+    <header class="leccion-cabeza flex flex-col gap-4">
+      <nav class="flex flex-wrap items-center gap-2 font-telemetry text-xs text-on-surface-variant" aria-label={ui.ruta}>
+        <a href="/poo" class="hover:text-primary">POO</a>
+        <span>/</span>
+        <span>{seccion.n} · {seccion.titulo}</span>
+        <span>/</span>
+        <span class="text-primary-container">{r.nombre}</span>
+      </nav>
+
+      <div class="flex flex-col gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-badge text-xs px-2.5 py-1 rounded font-bold border w-fit bg-primary-container/15 text-primary-container border-primary-container/30">RELACIÓN {String(numero).padStart(2, '0')}</span>
+          <span class="font-badge text-[10px] px-2 py-1 rounded bg-surface-container-high text-primary font-bold uppercase">{r.etiqueta}</span>
+        </div>
+        <h1 class="font-headline text-4xl sm:text-5xl lg:text-[56px] font-bold text-primary leading-tight">{r.nombre}</h1>
+        <p class="font-telemetry text-sm text-on-surface-variant">{r.subtitulo}</p>
+      </div>
+      <MarcarEstudiado id={`poo:${r.id}`} />
+
+      <p class="font-body text-lg text-slate-200 leading-relaxed max-w-4xl">{r.texto}</p>
+    </header>
+
+    <FranjaDiagrama archivo={`poo-${r.id}.class.html`} titulo={`Diagrama de clases: ${r.nombre}`} />
+
+    <div class="leccion-texto flex flex-col gap-10">
+      <section class="tarjeta">
+        <h2 class="text-primary-container"><span class="material-symbols-outlined text-[18px]">schema</span>Cómo se dibuja en UML</h2>
+        <p>{r.uml}</p>
+      </section>
+
+      <section class="flex flex-col gap-4" id="codigo">
+        <h2 class="titulo-seccion"><span class="material-symbols-outlined text-primary-container">code</span>El ejemplo en código</h2>
+        <div class="flex flex-col rounded-xl border border-surface-container-high bg-surface-container-low overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-2.5 border-b border-surface-container-high">
+            <span class="font-badge text-[11px] uppercase font-bold text-primary-container">{r.nombre}</span>
+            <span class="font-badge text-[10px] text-on-surface-variant">TypeScript</span>
+          </div>
+          <div class="shiki-wrapper shiki-plano" set:html={codigo}></div>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="titulo-seccion"><span class="material-symbols-outlined text-primary-container">hub</span>{e.ordenRelaciones}</h2>
+        <ol class="escala">
+          {RELACIONES.map((otra, i) => (
+            <li>
+              <a href={`/poo/relaciones/${otra.id}`} aria-current={otra.id === r.id ? 'page' : undefined}>
+                <span class="escala-n">{i + 1}</span>
+                <span class="escala-nombre">{otra.nombre}</span>
+                <span class="escala-sub">{otra.subtitulo}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {esUltima && (
+        <section class="tarjeta">
+          <h2 class="text-primary-container"><span class="material-symbols-outlined text-[18px]">lightbulb</span>Otras dos relaciones en UML</h2>
+          <p set:html={e.ademas} />
+        </section>
+      )}
+
+      <NavegarLecciones boton="poo" aqui={aqui} />
+    </div>
+
+    <aside class="leccion-practica" aria-label="Ejercicios de la lección">
+      <CuadroEjercicios preguntas={preguntas} color={seccion.color} />
+    </aside>
+  </article>
+</Curso>
+
+<style>
+  /* Escala de acoplamiento: las 4 relaciones en orden, con la de esta lección resaltada */
+  .escala { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; position: relative; }
+  .escala a {
+    display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 12px 14px; border-radius: 10px;
+    background: var(--color-surface-container-low); border: 1px solid var(--color-surface-container-high); transition: border-color .15s;
+  }
+  .escala a:hover { border-color: color-mix(in srgb, var(--color-primary-container) 45%, transparent); }
+  .escala a[aria-current] { border-color: var(--color-primary-container); background: color-mix(in srgb, var(--color-primary-container) 10%, transparent); }
+  .escala-n { font: 700 11px var(--font-telemetry); color: var(--color-on-surface-variant); }
+  .escala-nombre { font: 700 14px var(--font-code); color: var(--color-primary); }
+  .escala-sub { font-size: 12.5px; color: var(--color-on-surface-variant); }
+  @media (max-width: 640px) { .escala { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

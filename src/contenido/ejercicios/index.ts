@@ -7,9 +7,14 @@ import { PREGUNTAS_SOLID } from './solid.ts';
 import { PREGUNTAS_CREACIONALES } from './creacionales.ts';
 import { PREGUNTAS_ESTRUCTURALES } from './estructurales.ts';
 import { PREGUNTAS_COMPORTAMIENTO } from './comportamiento.ts';
-import { PILARES, RELACIONES } from '../poo.ts';
+import { PREGUNTAS_DISENO } from './diseno.ts';
+import { PREGUNTAS_CONFUSIONES } from './confusiones.ts';
+import { COMPARACIONES } from '../comparaciones.ts';
+import { BASES, PILARES, RELACIONES } from '../poo.ts';
 import { PRINCIPIOS_SOLID } from '../solid.ts';
+import { PRINCIPIOS_DISENO } from '../diseno.ts';
 import { CATEGORIAS, PATRONES, nombrePatron, rutaPatron } from '../../data/catalogo.ts';
+import { rutaComparacion, tituloComparacion } from '../../data/temario.ts';
 
 export type { Pregunta };
 
@@ -20,12 +25,13 @@ interface Tema {
 }
 
 export interface Seccion {
-  id: 'poo' | 'solid' | 'patrones';
+  id: 'poo' | 'diseno' | 'solid' | 'patrones';
   titulo: string;
   descripcion: string;
   icono: string;
-  color: string;
-  borde: string;
+  /** Color de la sección (CSS) y botón del curso al que pertenece (su menú lateral). */
+  tono: string;
+  boton: 'poo' | 'principios' | 'patrones';
   porIntento: number;
   temas: Tema[];
   /** Cuántas preguntas salen de cada grupo de temas en un intento. */
@@ -34,32 +40,47 @@ export interface Seccion {
 }
 
 const temasPoo: Tema[] = [
-  ...PILARES.map((p) => ({ id: p.id, nombre: p.nombre, href: `/fundamentos/poo#${p.id}` })),
-  ...RELACIONES.map((r) => ({ id: r.id, nombre: r.nombre, href: `/fundamentos/poo#${r.id}` })),
+  ...BASES.map((b) => ({ id: b.id, nombre: b.nombre, href: `/poo/bases/${b.id}` })),
+  ...PILARES.map((p) => ({ id: p.id, nombre: p.nombre, href: `/poo/pilares/${p.id}` })),
+  ...RELACIONES.map((r) => ({ id: r.id, nombre: r.nombre, href: `/poo/relaciones/${r.id}` })),
 ];
-const temasSolid: Tema[] = PRINCIPIOS_SOLID.map((p) => ({ id: p.id, nombre: `${p.letra} · ${p.nombre}`, href: `/principios/solid#${p.id}` }));
+const temasDiseno: Tema[] = PRINCIPIOS_DISENO.map((p) => ({ id: p.id, nombre: p.nombre, href: `/principios/diseno/${p.id}` }));
+const temasSolid: Tema[] = PRINCIPIOS_SOLID.map((p) => ({ id: p.id, nombre: `${p.letra} · ${p.nombre}`, href: `/principios/solid/${p.id}` }));
 const temasPatrones: Tema[] = PATRONES.map((p) => ({ id: p.slug, nombre: nombrePatron(p.slug), href: rutaPatron(p.slug) }));
+const temasConfusiones: Tema[] = COMPARACIONES.map((c) => ({ id: c.id, nombre: tituloComparacion(c.patrones), href: rutaComparacion(c.id) }));
 
 export const SECCIONES: Seccion[] = [
   {
     id: 'poo',
     titulo: 'Fundamentos de POO',
-    descripcion: 'Los 4 pilares y las 4 relaciones entre clases: reconocerlos en código y en casos reales.',
+    descripcion: 'Clases, objetos y diagramas, los 4 pilares y las 4 relaciones entre clases: reconocerlos en código y en casos reales.',
     icono: 'account_tree',
-    color: 'text-secondary-container',
-    borde: 'hover:border-secondary-container/50',
+    tono: '#00fe66',
+    boton: 'poo',
     porIntento: 10,
     temas: temasPoo,
     cuotas: [{ temas: temasPoo.map((t) => t.id), cantidad: 10 }],
     preguntas: PREGUNTAS_POO,
   },
   {
+    id: 'diseno',
+    titulo: 'Principios de diseño',
+    descripcion: 'Encapsular lo que cambia, programar contra interfaces, composición, bajo acoplamiento y Demeter: dos preguntas de cada uno.',
+    icono: 'architecture',
+    tono: '#fcd34d',
+    boton: 'principios',
+    porIntento: 10,
+    temas: temasDiseno,
+    cuotas: [{ temas: temasDiseno.map((t) => t.id), cantidad: 10 }],
+    preguntas: PREGUNTAS_DISENO,
+  },
+  {
     id: 'solid',
     titulo: 'Principios SOLID',
     descripcion: 'Qué principio se incumple, cómo se nota y cómo se corrige. Dos preguntas de cada principio.',
     icono: 'memory',
-    color: 'text-primary-container',
-    borde: 'hover:border-primary-container/50',
+    tono: '#00f0ff',
+    boton: 'principios',
     porIntento: 10,
     temas: temasSolid,
     cuotas: [{ temas: temasSolid.map((t) => t.id), cantidad: 10 }],
@@ -68,20 +89,31 @@ export const SECCIONES: Seccion[] = [
   {
     id: 'patrones',
     titulo: 'Patrones de diseño',
-    descripcion: '¿Qué patrón usarías? Casos reales, código y diferencias entre patrones parecidos. Cinco de cada categoría.',
+    descripcion: '¿Qué patrón usarías? Casos reales, código y patrones que se confunden: cuatro de cada categoría y tres de las comparaciones.',
     icono: 'category',
-    color: 'text-tertiary-fixed-dim',
-    borde: 'hover:border-tertiary-fixed-dim/50',
+    tono: '#ecb2ff',
+    boton: 'patrones',
     porIntento: 15,
-    temas: temasPatrones,
-    cuotas: CATEGORIAS.map((c) => ({ temas: PATRONES.filter((p) => p.category === c.id).map((p) => p.slug), cantidad: 5 })),
-    preguntas: [...PREGUNTAS_CREACIONALES, ...PREGUNTAS_ESTRUCTURALES, ...PREGUNTAS_COMPORTAMIENTO],
+    temas: [...temasPatrones, ...temasConfusiones],
+    cuotas: [
+      ...CATEGORIAS.map((c) => ({ temas: PATRONES.filter((p) => p.category === c.id).map((p) => p.slug), cantidad: 4 })),
+      { temas: temasConfusiones.map((t) => t.id), cantidad: 3 },
+    ],
+    preguntas: [...PREGUNTAS_CREACIONALES, ...PREGUNTAS_ESTRUCTURALES, ...PREGUNTAS_COMPORTAMIENTO, ...PREGUNTAS_CONFUSIONES],
   },
 ];
 
 /** Preguntas de un patrón (para el bloque de ejercicios de su página). */
-export const preguntasDePatron = (slug: string) =>
-  SECCIONES.find((s) => s.id === 'patrones')!.preguntas.filter((p) => p.tema === slug);
+export const preguntasDePatron = (slug: string) => preguntasDe('patrones', slug);
+
+/** Preguntas de un tema de una sección (para el cuadro de ejercicios de su lección). */
+export function preguntasDe(seccion: Seccion['id'] | 'confusiones', tema: string) {
+  // Las comparaciones son parte del examen de patrones
+  const fuente = SECCIONES.find((s) => s.id === (seccion === 'confusiones' ? 'patrones' : seccion))!.preguntas;
+  const preguntas = fuente.filter((p) => p.tema === tema);
+  if (!preguntas.length) throw new Error(`No hay preguntas de ${seccion} sobre ${tema}`);
+  return preguntas;
+}
 
 // Comprobaciones al compilar: un banco mal escrito detiene el build en lugar de llegar a la web
 for (const s of SECCIONES) {

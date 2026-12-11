@@ -16,14 +16,16 @@ if (!altos) throw new Error(`Falta la medida del diagrama ${archivo}: ejecuta np
 const src = `/diagrams/${archivo}`;
 ---
 
-<div class="rounded-xl overflow-hidden border border-surface-container-high bg-[#0b0e15]">
+<div class="diagrama relative rounded-xl overflow-hidden border border-surface-container-high bg-[#0b0e15]">
+  <!-- Se ve detrás del iframe mientras el diagrama no se ha cargado -->
+  <span class="cargando" aria-hidden="true"><span class="material-symbols-outlined text-[20px]">account_tree</span>Cargando diagrama…</span>
   <iframe
     data-src={src}
     data-altos={altos.join(',')}
     data-desde={MEDIDAS.desde}
     data-paso={MEDIDAS.paso}
     title={titulo}
-    class="w-full h-[760px] border-0 archify-frame block"
+    class="relative w-full h-[760px] border-0 archify-frame block"
     scrolling="no"
   ></iframe>
   <!-- Reserva el alto según el ancho real antes del primer pintado -->
@@ -39,3 +41,10 @@ const src = `/diagrams/${archivo}`;
   </script>
   <noscript><iframe src={src} title={titulo} class="w-full h-[760px] border-0 block"></iframe></noscript>
 </div>
+
+<style>
+  .cargando {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+    font: 13px var(--font-telemetry); color: var(--color-on-surface-variant);
+  }
+</style>
