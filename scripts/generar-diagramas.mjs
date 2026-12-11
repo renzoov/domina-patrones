@@ -115,6 +115,35 @@ const DIAGRAMAS = [
     R('orden', 'linea', 'composition', 'es dueña de'),
   ]),
 
+  // Un diagrama por relación, con el par de clases del ejemplo de código de cada lección
+  diagrama('poo-dependencia', 'Dependencia', 'La calculadora llega como parámetro de emitir() y no se guarda', [
+    T('generador', 'GeneradorFactura', 'class', 'Usa a la calculadora un momento', 0, 0, { methods: [m('emitir', 'items, pais, calculadora', 'Factura')] }),
+    T('calculadora', 'CalculadoraImpuestos', 'class', 'Solo se usa en emitir()', 0, 1, { methods: [m('tasaPara', 'pais: string', 'number')] }),
+  ], [
+    R('generador', 'calculadora', 'dependency', 'usa'),
+  ]),
+
+  diagrama('poo-asociacion', 'Asociación', 'La cuenta guarda una referencia al perfil; los dos viven por separado', [
+    T('cuentaUsuario', 'CuentaUsuario', 'class', 'Conoce al perfil', 0, 0, { attributes: [at('perfil', 'PerfilPublico')], methods: [m('actualizarBiografia', 'texto: string')] }),
+    T('perfil', 'PerfilPublico', 'class', 'Vive por separado', 0, 1, { methods: [m('cambiarBiografia', 'texto: string')] }),
+  ], [
+    R('cuentaUsuario', 'perfil', 'association', 'conoce'),
+  ]),
+
+  diagrama('poo-agregacion', 'Agregación', 'El equipo agrupa ingenieros que existen antes y después de él', [
+    T('equipo', 'EquipoDesarrollo', 'class', 'El todo', 0, 0, { attributes: [at('integrantes', 'Ingeniero[]')], methods: [m('habilidades', '', 'string[]')] }),
+    T('ingeniero', 'Ingeniero', 'class', 'Existe sin el equipo', 0, 1, { attributes: [at('habilidades', 'string[]', 'public')] }),
+  ], [
+    R('equipo', 'ingeniero', 'aggregation', 'agrupa'),
+  ]),
+
+  diagrama('poo-composicion', 'Composición', 'La orden crea sus líneas y es dueña de ellas: sin la orden no existen', [
+    T('orden', 'OrdenCompra', 'class', 'El todo, dueño de sus partes', 0, 0, { attributes: [at('lineas', 'LineaOrden[]')], methods: [m('agregarProducto', 'id, cantidad, precio')] }),
+    T('linea', 'LineaOrden', 'record', 'No existe sin su orden', 0, 1, { attributes: [at('productoId', 'string', 'public'), at('cantidad', 'number', 'public'), at('precio', 'number', 'public')] }),
+  ], [
+    R('orden', 'linea', 'composition', 'es dueña de'),
+  ]),
+
   // ───────── SOLID ─────────
   diagrama('solid-srp', 'Responsabilidad Única (SRP)', 'El servicio coordina el registro; validar, guardar y avisar cambian en sus propias clases', [
     T('servicio', 'UsuarioServicio', 'class', 'Motivo para cambiar: el flujo de registro', 0, 1, { methods: [m('registrar', 'datos: DatosUsuario', 'Promise<void>')] }),

@@ -63,7 +63,7 @@ export const BOTONES: Boton[] = [
       { n: 1, slug: 'pilares', titulo: 'Los 4 pilares', color: COLOR.verde,
         lecciones: PILARES.map((p) => ({ titulo: p.nombre, href: `/poo/pilares/${p.id}`, progreso: `poo:${p.id}` })) },
       { n: 2, slug: 'relaciones', titulo: 'Relaciones entre clases', color: COLOR.cian,
-        lecciones: RELACIONES.map((r) => ({ titulo: r.nombre, href: `/fundamentos/poo#${r.id}`, progreso: `poo:${r.id}` })) },
+        lecciones: RELACIONES.map((r) => ({ titulo: r.nombre, href: `/poo/relaciones/${r.id}`, progreso: `poo:${r.id}` })) },
     ],
   },
   {

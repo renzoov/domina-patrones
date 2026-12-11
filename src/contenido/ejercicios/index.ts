@@ -35,7 +35,7 @@ export interface Seccion {
 
 const temasPoo: Tema[] = [
   ...PILARES.map((p) => ({ id: p.id, nombre: p.nombre, href: `/poo/pilares/${p.id}` })),
-  ...RELACIONES.map((r) => ({ id: r.id, nombre: r.nombre, href: `/fundamentos/poo#${r.id}` })),
+  ...RELACIONES.map((r) => ({ id: r.id, nombre: r.nombre, href: `/poo/relaciones/${r.id}` })),
 ];
 const temasSolid: Tema[] = PRINCIPIOS_SOLID.map((p) => ({ id: p.id, nombre: `${p.letra} · ${p.nombre}`, href: `/principios/solid#${p.id}` }));
 const temasPatrones: Tema[] = PATRONES.map((p) => ({ id: p.slug, nombre: nombrePatron(p.slug), href: rutaPatron(p.slug) }));
