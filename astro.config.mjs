@@ -3,9 +3,9 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 
-// El dominio se define al compilar con la variable SITE_URL (por ejemplo, SITE_URL=https://midominio.com).
-// Sin ella, el sitio funciona igual, pero no se generan el sitemap ni las URLs absolutas (canonical, og:image).
-const site = process.env.SITE_URL || undefined;
+// Dominio de la web: con él se generan el sitemap y las URLs absolutas (canonical, og:image).
+// Por defecto es el de Cloudflare Pages; para otro dominio, compila con SITE_URL=https://midominio.com.
+const site = process.env.SITE_URL || 'https://domina-patrones.pages.dev';
 
 // https://astro.build/config
 export default defineConfig({

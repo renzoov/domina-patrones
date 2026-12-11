@@ -136,13 +136,13 @@ Las páginas de POO, diseño, SOLID y cada patrón tienen un botón "Marcar como
 
 ## SEO y dominio
 
-El dominio se define al compilar con la variable `SITE_URL`:
+La web está publicada en **https://domina-patrones.pages.dev** (Cloudflare Pages, conectado a este repositorio). Ese es el dominio por defecto de `astro.config.mjs`, y con él se generan el sitemap (`sitemap-index.xml`), la línea `Sitemap:` de `robots.txt` y las URLs absolutas de `canonical` y `og:image`.
+
+Para usar otro dominio, defínelo al compilar con la variable `SITE_URL` (en Cloudflare Pages, en *Settings → Variables and Secrets*):
 
 ```sh
 SITE_URL=https://tu-dominio.com npm run build
 ```
-
-Con ella se generan el sitemap (`sitemap-index.xml`), la línea `Sitemap:` de `robots.txt` y las URLs absolutas de `canonical` y `og:image`. Sin ella el sitio funciona igual, pero sin esos datos.
 
 ## Diagramas
 
