@@ -67,12 +67,12 @@ export const BOTONES: Boton[] = [
     ],
   },
   {
-    id: 'principios', titulo: 'Principios', color: COLOR.cian, href: '/principios/diseno', migrado: false,
+    id: 'principios', titulo: 'Principios', color: COLOR.cian, href: '/principios', migrado: true,
     secciones: [
       { n: 1, slug: 'diseno', titulo: 'Principios de diseño', color: COLOR.verde,
-        lecciones: PRINCIPIOS_DISENO.map((p) => ({ titulo: p.nombre, href: `/principios/diseno#${p.id}`, progreso: `diseno:${p.id}` })) },
+        lecciones: PRINCIPIOS_DISENO.map((p) => ({ titulo: p.nombre, href: `/principios/diseno/${p.id}`, progreso: `diseno:${p.id}` })) },
       { n: 2, slug: 'solid', titulo: 'SOLID', color: COLOR.cian,
-        lecciones: PRINCIPIOS_SOLID.map((p) => ({ titulo: `${p.letra} · ${p.nombre}`, href: `/principios/solid#${p.id}`, progreso: `solid:${p.id}` })) },
+        lecciones: PRINCIPIOS_SOLID.map((p) => ({ titulo: `${p.letra} · ${p.nombre}`, href: `/principios/solid/${p.id}`, progreso: `solid:${p.id}` })) },
     ],
   },
   {
@@ -87,7 +87,7 @@ export const BOTONES: Boton[] = [
     ],
   },
   {
-    id: 'ejemplos', titulo: 'Ejemplos', color: COLOR.ambar, href: '/lenguajes/typescript', migrado: false,
+    id: 'ejemplos', titulo: 'Ejemplos', color: COLOR.ambar, href: '/ejemplos', migrado: false,
     secciones: CATEGORIAS.map((c, i) => ({
       n: i + 1, slug: c.id, titulo: TITULO_CATEGORIA[c.id], color: COLOR_CATEGORIA[c.id],
       lecciones: PATRONES.filter((p) => p.category === c.id).map((p) => ({ titulo: p.name, href: `/lenguajes/typescript#${p.slug}`, progreso: `ejemplo:${p.slug}` })),

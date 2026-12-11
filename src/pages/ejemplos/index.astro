@@ -1,0 +1,19 @@
+---
+// Portada del botón "Ejemplos": los 23 patrones, por categoría, con el código en 8 lenguajes.
+import Curso from '../../layouts/Curso.astro';
+import PortadaBoton from '../../components/curso/PortadaBoton.astro';
+import { PATRONES } from '../../data/catalogo';
+import { LENGUAJES } from '../../data/lenguajes';
+
+const resumenes = new Map(PATRONES.map((p) => [`ejemplo:${p.slug}`, `“${p.problema}”`] as const));
+const lenguajes = LENGUAJES.map((l) => l.nombre).join(', ');
+---
+
+<Curso title="Ejemplos en 8 lenguajes · domina.patrones" description={`Los 23 patrones de diseño escritos de forma idiomática en ${lenguajes}.`} boton="ejemplos" intensidad={0.1}>
+  <PortadaBoton
+    boton="ejemplos"
+    titulo="Los 23 patrones en tu lenguaje"
+    intro={`El mismo caso de cada patrón escrito de forma idiomática en ${LENGUAJES.length} lenguajes: ${lenguajes}. Cada versión usa lo que su lenguaje ofrece (interfaces, traits, funciones de primera clase, generadores), no una traducción literal del código TypeScript. Elige un patrón para ver su código.`}
+    resumenes={resumenes}
+  />
+</Curso>

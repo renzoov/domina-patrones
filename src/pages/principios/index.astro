@@ -1,0 +1,21 @@
+---
+// Portada del botón "Principios": los principios de diseño y los de SOLID.
+import Curso from '../../layouts/Curso.astro';
+import PortadaBoton from '../../components/curso/PortadaBoton.astro';
+import { PRINCIPIOS_DISENO } from '../../contenido/diseno';
+import { PRINCIPIOS_SOLID } from '../../contenido/solid';
+
+const resumenes = new Map([
+  ...PRINCIPIOS_DISENO.map((p) => [`diseno:${p.id}`, p.resumen] as const),
+  ...PRINCIPIOS_SOLID.map((p) => [`solid:${p.id}`, p.idea] as const),
+]);
+---
+
+<Curso title="Principios de diseño y SOLID · domina.patrones" description="Los cinco principios de diseño y los cinco de SOLID, con el síntoma que avisa de que se incumplen y el código antes y después." boton="principios" intensidad={0.1}>
+  <PortadaBoton
+    boton="principios"
+    titulo="Principios de diseño y SOLID"
+    intro="Las ideas que están detrás de todos los patrones. Primero, cinco principios de diseño generales; después, los cinco de SOLID. Cada lección muestra cómo reconocer que un principio se incumple y el código antes y después de aplicarlo. Si los entiendes, los patrones dejan de parecer recetas para memorizar."
+    resumenes={resumenes}
+  />
+</Curso>

@@ -3,6 +3,7 @@
 // y el contenido. Las lecciones usan la grilla .leccion (texto + cuadro de ejercicios a la derecha).
 import Layout from './Layout.astro';
 import MenuLateral from '../components/curso/MenuLateral.astro';
+import FondoObjetos from '../components/curso/FondoObjetos.astro';
 import { BOTONES, type IdBoton } from '../data/temario';
 import { REPO, REPORTAR } from '../data/sitio';
 
@@ -10,13 +11,19 @@ interface Props {
   title: string;
   description?: string;
   boton: IdBoton;
+  /** Página de inicio: muestra el temario de `boton` en el menú, pero no marca ningún botón como activo. */
+  inicio?: boolean;
+  /** Opacidad del fondo de objetos: 0.07 en las lecciones, más en las portadas y el inicio. */
+  intensidad?: number;
 }
 
-const { title, description, boton } = Astro.props;
+const { title, description, boton, inicio = false, intensidad = inicio ? 0.14 : 0.07 } = Astro.props;
+const activo = inicio ? undefined : boton;
 const aqui = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 
 <Layout title={title} description={description}>
+  <FondoObjetos intensidad={intensidad} />
   <div class="curso" data-curso>
     <MenuLateral boton={boton} aqui={aqui} />
     <div class="velo" data-cerrar-menu aria-hidden="true"></div>
@@ -28,7 +35,7 @@ const aqui = Astro.url.pathname.replace(/\/$/, '') || '/';
         </button>
         <nav class="botones" aria-label="Temas del curso">
           {BOTONES.map((b) => (
-            <a href={b.href} class:list={['boton', { activo: b.id === boton }]} style={`--c:${b.color}`} aria-current={b.id === boton ? 'true' : undefined}>
+            <a href={b.href} class:list={['boton', { activo: b.id === activo }]} style={`--c:${b.color}`} aria-current={b.id === activo ? 'true' : undefined}>
               <span class="led" aria-hidden="true"></span>{b.titulo}
             </a>
           ))}
@@ -75,24 +82,26 @@ const aqui = Astro.url.pathname.replace(/\/$/, '') || '/';
 </script>
 
 <style>
-  .curso { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 100vh; }
+  /* Por encima del fondo de objetos, que va fijo con z-index 0 */
+  .curso { position: relative; z-index: 1; display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 100vh; }
   .principal { min-width: 0; display: flex; flex-direction: column; }
   main { flex: 1; }
 
   .cabecera {
-    position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 14px;
-    padding: 12px clamp(16px, 3vw, 40px); background: rgba(17, 19, 26, .88); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--color-surface-container-high);
+    /* Transparente y sin quedar fija: deja ver el fondo de objetos y el contenido no pasa por detrás.
+       En el teléfono sí queda fija (con fondo), para tener siempre a mano el botón "Temario". */
+    position: relative; z-index: 30; display: flex; align-items: center; gap: 14px;
+    padding: 12px clamp(16px, 3vw, 40px);
   }
   .abrir-menu {
     display: none; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; cursor: pointer;
     border: 1px solid var(--color-surface-container-high); background: var(--color-surface-container-low);
     color: var(--color-primary); font: 600 14px var(--font-body);
   }
-  .botones { display: flex; gap: 6px; padding: 4px; border-radius: 12px; background: var(--color-surface-container-lowest); border: 1px solid var(--color-surface-container-high); }
+    .botones { display: flex; gap: 6px; padding: 4px; border-radius: 12px; background: rgba(13, 15, 20, .85); backdrop-filter: blur(8px); box-shadow: 0 8px 24px -12px rgba(0, 0, 0, .8); border: 1px solid var(--color-surface-container-high); }
   .boton {
     display: flex; align-items: center; gap: 9px; padding: 8px 16px; border-radius: 9px; white-space: nowrap;
-    font: 600 14px var(--font-body); color: var(--color-outline); transition: color .15s, background-color .15s;
+    font: 600 14px var(--font-body); color: var(--color-on-surface-variant); transition: color .15s, background-color .15s;
   }
   .boton:hover { color: var(--color-primary); background: rgba(255, 255, 255, .04); }
   .led { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--c) 30%, #2a2d33); }
@@ -122,6 +131,7 @@ const aqui = Astro.url.pathname.replace(/\/$/, '') || '/';
 
   @media (max-width: 960px) {
     .curso { grid-template-columns: minmax(0, 1fr); }
+    .cabecera { position: sticky; top: 0; background: rgba(17, 19, 26, .9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--color-surface-container-high); }
     .abrir-menu { display: inline-flex; }
     .botones { overflow-x: auto; scrollbar-width: none; }
     .boton { padding: 8px 12px; }
@@ -145,7 +155,7 @@ const aqui = Astro.url.pathname.replace(/\/$/, '') || '/';
   /* El margen de abajo va en la franja y no en el texto: así el texto y el cuadro de ejercicios empiezan a la misma altura */
   :global(.leccion-texto) { grid-column: 1; min-width: 0; }
   :global(.leccion-practica) { grid-column: 2; align-self: stretch; min-width: 0; }
-  :global(.leccion-practica > *) { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; scrollbar-width: thin; }
+  :global(.leccion-practica > *) { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; scrollbar-width: thin; }
   :global(.leccion.sin-practica) { grid-template-columns: minmax(0, 1300px); }
   :global(.leccion.sin-practica .leccion-texto) { max-width: 1300px; }
 

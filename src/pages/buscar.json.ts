@@ -34,8 +34,8 @@ function indice(): EntradaBusqueda[] {
   return [
     // Páginas
     { t: POO.titulo, d: corto(POO.intro), k: ui.tipoPagina, i: 'account_tree', u: '/fundamentos/poo' },
-    { t: DISENO.titulo, d: corto(DISENO.intro), k: ui.tipoPagina, i: 'lightbulb', u: '/principios/diseno' },
-    { t: SOLID.titulo, d: corto(SOLID.intro), k: ui.tipoPagina, i: 'memory', u: '/principios/solid' },
+    { t: DISENO.titulo, d: corto(DISENO.intro), k: ui.tipoPagina, i: 'lightbulb', u: '/principios' },
+    { t: SOLID.titulo, d: corto(SOLID.intro), k: ui.tipoPagina, i: 'memory', u: '/principios' },
     { t: COMPARAR.titulo, d: corto(COMPARAR.intro), k: ui.tipoPagina, i: 'compare_arrows', u: '/comparaciones' },
     { t: ANTI.titulo, d: corto(ANTI.intro), k: ui.tipoPagina, i: 'report', u: '/antipatrones' },
     { t: EJERCICIOS.titulo, d: corto(EJERCICIOS.intro), k: ui.tipoPagina, i: 'quiz', u: '/ejercicios', x: 'examen práctica preguntas quiz test' },
@@ -75,7 +75,7 @@ function indice(): EntradaBusqueda[] {
       d: corto(p.definicion),
       k: ui.tipoPrincipio,
       i: p.icono,
-      u: `/principios/diseno#${p.id}`,
+      u: `/principios/diseno/${p.id}`,
       x: `${p.lema} ${p.sintoma}`,
     })),
     ...PRINCIPIOS_SOLID.map((p) => ({
@@ -83,7 +83,7 @@ function indice(): EntradaBusqueda[] {
       d: corto(p.idea),
       k: `${ui.tipoPrincipio} SOLID`,
       i: 'memory',
-      u: `/principios/solid#${p.id}`,
+      u: `/principios/solid/${p.id}`,
       x: `${p.siglas} ${p.ingles} ${p.lema} ${p.sintomaCorto}`,
     })),
 

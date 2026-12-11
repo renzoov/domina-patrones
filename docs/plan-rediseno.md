@@ -53,9 +53,9 @@ Cada fase termina con la web compilando y con un commit en la rama. A partir de 
 | **0. Base** | Temario (`src/data/temario.ts`); layout del curso con menú lateral, botones y menú móvil; cuadro de ejercicios; diagrama con "Ver en grande" | Hecha |
 | **1. 23 patrones** | Portada `/patrones`, las 23 lecciones y las 6 de "Patrones que se confunden" con el nuevo formato | Hecha (falta tu revisión) |
 | **2. POO** | Portada `/poo` y las 8 lecciones (4 pilares y 4 relaciones), cada una con su propio diagrama | Hecha |
-| **3. Principios** | Portada `/principios`, 5 lecciones de diseño y 5 de SOLID; **escribir los ~50 ejercicios de principios de diseño** (hoy no tienen) | Pendiente |
+| **3. Principios** | Portada `/principios`, 5 lecciones de diseño y 5 de SOLID (componente `LeccionPrincipio`), cada una con su diagrama; 50 ejercicios nuevos de principios de diseño (aún fuera de los exámenes finales) | Hecha (falta tu revisión) |
 | **4. Ejemplos** | Portada `/ejemplos`, selector de lenguaje y las 23 páginas de código | Pendiente |
-| **5. Para el camino y portada** | Antipatrones, exámenes finales y "Mi progreso" en el nuevo layout; portada `/` nueva; buscador y 404 actualizados | Pendiente |
+| **5. Para el camino y portada** | Antipatrones, exámenes finales y "Mi progreso" en el nuevo layout; buscador y 404 actualizados. Ya hechos: portada `/` nueva, portadas `/principios` y `/ejemplos`, fondo de objetos (`FondoObjetos`) | En curso |
 | **6. Contenido nuevo** | ~30 ejercicios de "Patrones que se confunden"; opcional: lecciones "Cómo leer un diagrama de clases" y "Clases, objetos e interfaces" en POO | Por confirmar |
 | **7. Cierre** | Redirecciones, sitemap, Lighthouse, capturas del README, borrar las páginas viejas y fusionar en `main` | Pendiente |
 

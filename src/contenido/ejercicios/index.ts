@@ -7,8 +7,10 @@ import { PREGUNTAS_SOLID } from './solid.ts';
 import { PREGUNTAS_CREACIONALES } from './creacionales.ts';
 import { PREGUNTAS_ESTRUCTURALES } from './estructurales.ts';
 import { PREGUNTAS_COMPORTAMIENTO } from './comportamiento.ts';
+import { PREGUNTAS_DISENO } from './diseno.ts';
 import { PILARES, RELACIONES } from '../poo.ts';
 import { PRINCIPIOS_SOLID } from '../solid.ts';
+import { PRINCIPIOS_DISENO } from '../diseno.ts';
 import { CATEGORIAS, PATRONES, nombrePatron, rutaPatron } from '../../data/catalogo.ts';
 
 export type { Pregunta };
@@ -37,7 +39,7 @@ const temasPoo: Tema[] = [
   ...PILARES.map((p) => ({ id: p.id, nombre: p.nombre, href: `/poo/pilares/${p.id}` })),
   ...RELACIONES.map((r) => ({ id: r.id, nombre: r.nombre, href: `/poo/relaciones/${r.id}` })),
 ];
-const temasSolid: Tema[] = PRINCIPIOS_SOLID.map((p) => ({ id: p.id, nombre: `${p.letra} · ${p.nombre}`, href: `/principios/solid#${p.id}` }));
+const temasSolid: Tema[] = PRINCIPIOS_SOLID.map((p) => ({ id: p.id, nombre: `${p.letra} · ${p.nombre}`, href: `/principios/solid/${p.id}` }));
 const temasPatrones: Tema[] = PATRONES.map((p) => ({ id: p.slug, nombre: nombrePatron(p.slug), href: rutaPatron(p.slug) }));
 
 export const SECCIONES: Seccion[] = [
@@ -83,8 +85,9 @@ export const SECCIONES: Seccion[] = [
 export const preguntasDePatron = (slug: string) => preguntasDe('patrones', slug);
 
 /** Preguntas de un tema de una sección (para el cuadro de ejercicios de su lección). */
-export function preguntasDe(seccion: 'poo' | 'solid' | 'patrones', tema: string) {
-  const preguntas = SECCIONES.find((s) => s.id === seccion)!.preguntas.filter((p) => p.tema === tema);
+export function preguntasDe(seccion: 'poo' | 'solid' | 'patrones' | 'diseno', tema: string) {
+  const fuente = seccion === 'diseno' ? PREGUNTAS_DISENO : SECCIONES.find((s) => s.id === seccion)!.preguntas;
+  const preguntas = fuente.filter((p) => p.tema === tema);
   if (!preguntas.length) throw new Error(`No hay preguntas de ${seccion} sobre ${tema}`);
   return preguntas;
 }
@@ -105,4 +108,17 @@ for (const s of SECCIONES) {
   }
   const total = s.cuotas.reduce((n, c) => n + c.cantidad, 0);
   if (total !== s.porIntento) throw new Error(`Las cuotas de ${s.id} no suman ${s.porIntento}`);
+}
+
+// Los principios de diseño aún no están en los exámenes finales: su banco se revisa aparte
+{
+  const ids = new Set<string>();
+  const temas = new Set(PRINCIPIOS_DISENO.map((p) => p.id));
+  for (const p of PREGUNTAS_DISENO) {
+    if (ids.has(p.id)) throw new Error(`Pregunta repetida: diseno/${p.id}`);
+    ids.add(p.id);
+    if (!temas.has(p.tema)) throw new Error(`Tema desconocido en diseno: ${p.tema}`);
+    if (new Set([p.correcta, ...p.incorrectas]).size !== 4) throw new Error(`Alternativas repetidas en diseno/${p.id}`);
+  }
+  for (const t of temas) if (!PREGUNTAS_DISENO.some((p) => p.tema === t)) throw new Error(`Tema sin preguntas en diseno: ${t}`);
 }

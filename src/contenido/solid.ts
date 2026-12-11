@@ -1,6 +1,6 @@
 // Contenido de la página "Principios SOLID".
 
-interface PrincipioSolid {
+export interface PrincipioSolid {
   id: string;
   letra: string;
   siglas: string;

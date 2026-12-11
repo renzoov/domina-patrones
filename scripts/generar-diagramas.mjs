@@ -144,6 +144,70 @@ const DIAGRAMAS = [
     R('orden', 'linea', 'composition', 'es dueña de'),
   ]),
 
+  // ───────── Principios de diseño ─────────
+  diagrama('diseno-encapsular', 'Encapsula lo que varía', 'El cierre de mes es lo estable; la regla de comisión, lo que cambia cada campaña', [
+    T('cierre', 'CierreDeMes', 'class', 'Lo estable: no se toca', 0, 0, { methods: [m('cerrarMes', 'ventas, regla', 'Resumen')] }),
+    T('regla', 'ReglaComision', 'interface', 'Forma estable de usar lo que varía', 0, 2, { methods: [abs('calcular', 'venta: Venta', 'number')] }),
+    T('estandar', 'ReglaEstandar', 'class', 'La regla de siempre', 1, 1, { methods: [m('calcular', 'venta: Venta', 'number')] }),
+    T('verano', 'ReglaVerano', 'class', 'Campaña nueva: solo se agrega', 1, 3, { methods: [m('calcular', 'venta: Venta', 'number')] }),
+  ], [
+    R('cierre', 'regla', 'dependency', 'usa'),
+    R('estandar', 'regla', 'realization'),
+    R('verano', 'regla', 'realization'),
+  ]),
+
+  diagrama('diseno-interfaces', 'Programa contra interfaces', 'El servicio solo conoce el contrato AlmacenArchivos; S3 o la memoria son detalles intercambiables', [
+    T('servicio', 'ServicioAdjuntos', 'class', 'Depende del contrato', 0, 0, { attributes: [at('almacen', 'AlmacenArchivos')], methods: [m('adjuntar', 'ticketId, archivo', 'Promise<void>')] }),
+    T('almacen', 'AlmacenArchivos', 'interface', 'Qué hace, no quién lo hace', 0, 2, { methods: [abs('guardar', 'ruta, datos', 'Promise<void>')] }),
+    T('s3', 'AlmacenS3', 'class', 'En producción', 1, 1, { methods: [m('guardar', 'ruta, datos', 'Promise<void>')] }),
+    T('memoria', 'AlmacenEnMemoria', 'class', 'En las pruebas', 1, 3, { methods: [m('guardar', 'ruta, datos', 'Promise<void>')] }),
+  ], [
+    R('servicio', 'almacen', 'association', 'usa'),
+    R('s3', 'almacen', 'realization'),
+    R('memoria', 'almacen', 'realization'),
+  ]),
+
+  diagrama('diseno-composicion', 'Composición sobre herencia', 'El reporte se arma con piezas: un formato y una lista de pasos finales que se combinan libremente', [
+    T('reporte', 'Reporte', 'class', 'Combina piezas en vez de heredar', 0, 2, { attributes: [at('formato', 'Formato'), at('pasos', 'PasoFinal[]')], methods: [m('exportar', 'datos: Fila[]', 'Uint8Array')] }),
+    T('formato', 'Formato', 'interface', 'En qué formato se genera', 0, 0.5, { methods: [abs('generar', 'datos: Fila[]', 'Uint8Array')] }),
+    T('paso', 'PasoFinal', 'interface', 'Qué se hace al final', 0, 3.5, { methods: [abs('aplicar', 'archivo', 'Uint8Array')] }),
+    T('pdf', 'FormatoPdf', 'class', 'Una opción', 1, 0, { methods: [m('generar', 'datos: Fila[]', 'Uint8Array')] }),
+    T('excel', 'FormatoExcel', 'class', 'Otra opción', 1, 1, { methods: [m('generar', 'datos: Fila[]', 'Uint8Array')] }),
+    T('firma', 'Firma', 'class', 'Se combina con cualquier formato', 1, 3, { attributes: [at('certificado', 'Certificado')], methods: [m('aplicar', 'archivo', 'Uint8Array')] }),
+    T('compresion', 'Compresion', 'class', 'Y con cualquier otro paso', 1, 4, { methods: [m('aplicar', 'archivo', 'Uint8Array')] }),
+  ], [
+    R('reporte', 'formato', 'association', 'tiene un'),
+    R('reporte', 'paso', 'aggregation', 'tiene varios'),
+    R('pdf', 'formato', 'realization'),
+    R('excel', 'formato', 'realization'),
+    R('firma', 'paso', 'realization'),
+    R('compresion', 'paso', 'realization'),
+  ]),
+
+  diagrama('diseno-acoplamiento', 'Acoplamiento débil', 'Inventario solo publica un evento; cada interesado se suscribe sin que Inventario lo conozca', [
+    T('inventario', 'Inventario', 'class', 'Solo anuncia lo que pasó', 0, 0, { attributes: [at('eventos', 'BusEventos')], methods: [m('registrarDevolucion', 'item: Item')] }),
+    T('bus', 'BusEventos', 'interface', 'El contrato pequeño que los une', 0, 2, { methods: [abs('publicar', 'evento: Evento'), abs('suscribir', 'tipo, manejador')] }),
+    T('contabilidad', 'Contabilidad', 'class', 'Emite la nota de crédito', 1, 1, { methods: [m('emitirNotaCredito', 'item: Item')] }),
+    T('correo', 'ServicioCorreo', 'class', 'Avisa al cliente', 1, 2, { methods: [m('avisarCliente', 'pedidoId: string')] }),
+    T('metricas', 'PanelMetricas', 'class', 'Cuenta devoluciones', 1, 3, { methods: [m('incrementar', 'nombre: string')] }),
+  ], [
+    R('inventario', 'bus', 'association', 'publica en'),
+    R('contabilidad', 'bus', 'dependency', 'se suscribe'),
+    R('correo', 'bus', 'dependency', 'se suscribe'),
+    R('metricas', 'bus', 'dependency', 'se suscribe'),
+  ]),
+
+  diagrama('diseno-demeter', 'Principio del menor conocimiento', 'El despacho le pregunta al pedido; cada objeto delega en su vecino directo sin atravesar a los demás', [
+    T('despacho', 'Despacho', 'class', 'Solo habla con el pedido', 0, 0, { methods: [m('asignarRepartidor', 'pedido: Pedido', 'Repartidor')] }),
+    T('pedido', 'Pedido', 'class', 'Responde por su cliente', 0, 1, { attributes: [at('cliente', 'Cliente')], methods: [m('zonaReparto', '', 'Zona')] }),
+    T('cliente', 'Cliente', 'class', 'Responde por su dirección', 0, 2, { attributes: [at('direccion', 'Direccion')], methods: [m('zonaReparto', '', 'Zona')] }),
+    T('direccion', 'Direccion', 'class', 'Conoce su distrito', 0, 3, { attributes: [at('distrito', 'Distrito')], methods: [m('zonaReparto', '', 'Zona')] }),
+  ], [
+    R('despacho', 'pedido', 'dependency', 'le pregunta'),
+    R('pedido', 'cliente', 'association', 'delega en'),
+    R('cliente', 'direccion', 'association', 'delega en'),
+  ]),
+
   // ───────── SOLID ─────────
   diagrama('solid-srp', 'Responsabilidad Única (SRP)', 'El servicio coordina el registro; validar, guardar y avisar cambian en sus propias clases', [
     T('servicio', 'UsuarioServicio', 'class', 'Motivo para cambiar: el flujo de registro', 0, 1, { methods: [m('registrar', 'datos: DatosUsuario', 'Promise<void>')] }),

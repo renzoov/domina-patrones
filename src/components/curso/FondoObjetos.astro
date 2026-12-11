@@ -1,0 +1,67 @@
+---
+// Fondo de la web: un grafo de objetos unidos por sus relaciones, con puntos de luz que viajan
+// de uno a otro (los mensajes, es decir, las llamadas a métodos). Va fijo detrás de todo:
+// más visible en el inicio y las portadas, y muy tenue en las lecciones para no estorbar la lectura.
+import { COLOR } from '../../data/temario';
+
+interface Props {
+  intensidad?: number;
+}
+
+const { intensidad = 0.07 } = Astro.props;
+const fondo = '#11131a';
+const linea = '#f1f2f4';
+
+// Objetos: x, y, radio y color
+const objetos: [number, number, number, string][] = [
+  [140, 180, 26, COLOR.verde], [420, 110, 18, COLOR.cian], [700, 220, 30, COLOR.lila], [1000, 120, 20, COLOR.ambar],
+  [1180, 330, 24, COLOR.verde], [260, 430, 20, COLOR.ambar], [560, 470, 34, COLOR.cian], [880, 430, 22, COLOR.verde],
+  [120, 730, 24, COLOR.lila], [430, 760, 20, COLOR.verde], [760, 720, 26, COLOR.ambar], [1080, 680, 30, COLOR.cian],
+  [1220, 860, 18, COLOR.lila],
+];
+// Relaciones entre objetos (índices)
+const relaciones: [number, number][] = [
+  [0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [2, 6], [6, 7], [7, 4], [5, 8], [8, 9], [9, 6],
+  [9, 10], [10, 7], [10, 11], [11, 4], [11, 12], [1, 6], [7, 3],
+];
+// Mensajes: relación que recorren, segundos que tardan y color
+const mensajes: [number, number, string][] = [
+  [1, 7, COLOR.cian], [6, 9, COLOR.verde], [8, 11, COLOR.lila], [13, 8, COLOR.ambar],
+  [15, 10, COLOR.verde], [3, 12, COLOR.cian], [17, 9, COLOR.ambar],
+];
+const ruta = ([a, b]: [number, number]) => `M${objetos[a][0]} ${objetos[a][1]} L${objetos[b][0]} ${objetos[b][1]}`;
+---
+
+<svg class="fondo-objetos" style={`--intensidad:${intensidad}`} viewBox="0 0 1280 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g fill="none" stroke={linea} stroke-width="3" stroke-linecap="round" opacity=".55">
+    {relaciones.map((r, i) => <path id={`fondo-relacion-${i}`} d={ruta(r)} />)}
+  </g>
+  <g class="mensajes">
+    {mensajes.map(([i, dur, c], k) => (
+      <circle r="9" fill={c}>
+        <animateMotion dur={`${dur}s`} begin={`${k * 1.3}s`} repeatCount="indefinite">
+          <mpath href={`#fondo-relacion-${i}`} />
+        </animateMotion>
+      </circle>
+    ))}
+  </g>
+  <g>
+    {objetos.map(([x, y, r, c]) => (
+      <>
+        <circle cx={x} cy={y} r={r} fill={fondo} stroke={c} stroke-width="6" />
+        <circle cx={x} cy={y} r={r * 0.35} fill={c} />
+      </>
+    ))}
+  </g>
+</svg>
+
+<style>
+  .fondo-objetos {
+    position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%;
+    opacity: var(--intensidad); pointer-events: none;
+  }
+  /* Sin movimiento: los mensajes no se muestran (la animación SVG no se detiene con CSS) */
+  @media (prefers-reduced-motion: reduce) {
+    .mensajes { display: none; }
+  }
+</style>

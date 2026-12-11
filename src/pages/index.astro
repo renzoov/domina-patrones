@@ -1,28 +1,148 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Navbar from '../components/Navbar.astro';
-import Footer from '../components/Footer.astro';
-import Hero from '../components/inicio/Hero.astro';
-import RutaAprendizaje from '../components/inicio/RutaAprendizaje.astro';
-import PilaresPoo from '../components/inicio/PilaresPoo.astro';
-import PrincipiosSolid from '../components/inicio/PrincipiosSolid.astro';
-import CatalogoPatrones from '../components/inicio/CatalogoPatrones.astro';
-import Lenguajes from '../components/inicio/Lenguajes.astro';
-import Profundizar from '../components/inicio/Profundizar.astro';
+// Inicio: de qué trata la web y los cuatro temas (los botones de arriba) como un recorrido numerado.
+// Cada tarjeta lleva a la portada de su botón; ninguna abre directamente una lección.
+import Curso from '../layouts/Curso.astro';
+import { BOTONES } from '../data/temario';
+import { LENGUAJES } from '../data/lenguajes';
+import { META } from '../contenido/inicio';
+
+const contar = (id: string) => BOTONES.find((b) => b.id === id)!.secciones.reduce((n, s) => n + s.lecciones.length, 0);
+const lecciones = contar('poo') + contar('principios') + contar('patrones');
+
+const TEMAS: Record<string, { etiqueta: string; texto: string; cuenta: string; accion: string }> = {
+  poo: {
+    etiqueta: 'La base de todo',
+    texto: 'Los 4 pilares y las 4 relaciones entre clases: las piezas con las que están hechos todos los patrones.',
+    cuenta: `${contar('poo')} lecciones`,
+    accion: 'Ver POO',
+  },
+  principios: {
+    etiqueta: 'Las ideas detrás de los patrones',
+    texto: 'Cinco principios de diseño y los cinco de SOLID, con el código antes y después de aplicarlos.',
+    cuenta: `${contar('principios')} lecciones`,
+    accion: 'Ver los principios',
+  },
+  patrones: {
+    etiqueta: 'Soluciones a problemas que se repiten',
+    texto: 'Creacionales, estructurales y de comportamiento, cada uno con un caso real, y los que más se confunden entre sí.',
+    cuenta: `${contar('patrones')} lecciones`,
+    accion: 'Ver los 23 patrones',
+  },
+  ejemplos: {
+    etiqueta: 'En tu lenguaje',
+    texto: `Los 23 patrones escritos de forma idiomática en ${LENGUAJES.length} lenguajes: ${LENGUAJES.map((l) => l.nombre).join(', ')}.`,
+    cuenta: `${contar('ejemplos')} ejemplos × ${LENGUAJES.length} lenguajes`,
+    accion: 'Ver los ejemplos',
+  },
+};
 ---
 
-<Layout>
-  <Navbar />
-  <main class="w-full bg-background min-h-screen">
-    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 py-8 lg:py-12 flex flex-col gap-14">
-      <Hero />
-      <RutaAprendizaje />
-      <PilaresPoo />
-      <PrincipiosSolid />
-      <CatalogoPatrones />
-      <Profundizar />
-      <Lenguajes />
-    </div>
-    <Footer />
-  </main>
-</Layout>
+<Curso title={META.titulo} description={META.descripcion} boton="poo" inicio>
+  <div class="inicio">
+    <section class="presentacion">
+      <p class="etiqueta">POO · Principios · 23 patrones · Ejemplos</p>
+      <h1>Diseña código que se pueda cambiar sin miedo</h1>
+      <p class="texto">
+        Lecciones cortas en español sobre programación orientada a objetos, principios de diseño y los 23 patrones clásicos.
+        Cada una parte de un caso real, con su diagrama de clases, el código antes y después, y ejercicios que se corrigen solos.
+        Gratis y sin crear cuenta.
+      </p>
+      <div class="acciones">
+        <a href="/poo" class="accion-principal">Empieza desde cero <span aria-hidden="true">→</span></a>
+        <a href="/patrones" class="accion-secundaria">Ir a los patrones</a>
+      </div>
+      <p class="nota">{BOTONES.length} temas y {lecciones} lecciones, en el orden en que conviene estudiarlas. Si ya sabes POO, salta a los principios o directo a los patrones. Tu avance se guarda en este navegador.</p>
+    </section>
+
+    <section class="recorrido" aria-labelledby="titulo-recorrido">
+      <p class="etiqueta" id="titulo-recorrido">Cuatro temas, un solo recorrido</p>
+      <ol class="temas" style={`--linea:linear-gradient(to bottom, ${BOTONES.map((b) => b.color).join(", ")})`}>
+        {BOTONES.map((b, i) => {
+          const t = TEMAS[b.id];
+          return (
+            <li class="tema" style={`--c:${b.color}; --i:${i}`}>
+              <span class="tema-num" aria-hidden="true">{i + 1}</span>
+              <div class="tema-carta">
+                <p class="tema-etiqueta">{t.etiqueta}</p>
+                <h2 class="tema-titulo">{b.titulo}</h2>
+                <p class="tema-texto">{t.texto}</p>
+                <div class="tema-pie">
+                  <span class="tema-cuenta">{t.cuenta}</span>
+                  <a href={b.href} class="tema-boton">{t.accion} <span aria-hidden="true">→</span></a>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  </div>
+</Curso>
+
+<style>
+  .inicio {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; max-width: 1400px;
+    padding: 48px clamp(16px, 3vw, 40px) 72px;
+  }
+  @media (min-width: 1200px) { .inicio { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 64px; align-items: start; } }
+
+  .etiqueta { margin: 0; font: 700 12px var(--font-badge); letter-spacing: .2em; text-transform: uppercase; color: var(--color-primary-container); }
+
+  .presentacion { display: flex; flex-direction: column; gap: 24px; }
+  @media (min-width: 1200px) { .presentacion { position: sticky; top: 110px; } }
+  h1 { margin: 0; font: 700 clamp(40px, 5vw, 64px)/1.08 var(--font-headline); color: var(--color-primary); letter-spacing: -.01em; }
+  .texto { margin: 0; max-width: 56ch; font-size: 18px; line-height: 1.7; color: rgb(226 232 240); }
+  .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+  .accion-principal, .accion-secundaria {
+    display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 10px;
+    font: 700 15px var(--font-body); transition: background-color .15s, border-color .15s, transform .15s;
+  }
+  .accion-principal { background: var(--color-secondary-container); color: var(--color-background); }
+  .accion-principal:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--color-secondary-container) 85%, white); }
+  .accion-secundaria { border: 1px solid var(--color-outline); color: var(--color-primary); }
+  .accion-secundaria:hover { border-color: var(--color-primary); background: rgba(255, 255, 255, .04); }
+  .nota { margin: 0; max-width: 56ch; font: 14px/1.7 var(--font-telemetry); color: var(--color-primary-container); }
+
+  .recorrido { display: flex; flex-direction: column; gap: 20px; }
+  .temas { position: relative; display: flex; flex-direction: column; gap: 18px; margin: 0; padding: 0; list-style: none; }
+  /* Línea vertical que une los números del recorrido */
+  .temas::before {
+    content: ''; position: absolute; left: 21px; top: 30px; bottom: 30px; width: 3px; border-radius: 2px;
+    background: var(--linea); opacity: .7;
+  }
+  .tema { position: relative; display: grid; grid-template-columns: 45px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .tema-num {
+    position: relative; z-index: 1; display: grid; place-items: center; width: 45px; height: 45px; margin-top: 18px; border-radius: 50%;
+    font: 700 17px var(--font-telemetry); color: var(--c); border: 3px solid var(--c); background: var(--color-background);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--c) 35%, transparent);
+  }
+  .tema-carta {
+    display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--c) 9%, var(--color-surface-container-low)), var(--color-surface-container-lowest));
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .tema:hover .tema-carta { border-color: color-mix(in srgb, var(--c) 70%, transparent); box-shadow: 0 12px 30px -18px color-mix(in srgb, var(--c) 80%, transparent); }
+  .tema-etiqueta { margin: 0; font: 700 11px var(--font-badge); letter-spacing: .16em; text-transform: uppercase; color: var(--color-on-surface-variant); }
+  .tema-titulo { margin: 0; font: 700 28px var(--font-headline); color: var(--c); }
+  .tema-texto { margin: 0; font-size: 15px; line-height: 1.65; color: rgb(226 232 240); }
+  .tema-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+  .tema-cuenta { font: 13px var(--font-telemetry); color: var(--color-on-surface-variant); }
+  .tema-boton {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 9px;
+    font: 700 14px var(--font-body); background: var(--c); color: var(--color-background); transition: transform .15s, filter .15s;
+  }
+  .tema-boton:hover { transform: translateX(2px); filter: brightness(1.08); }
+  /* Entrada: la presentación aparece primero y los temas, uno tras otro */
+  .presentacion > * { animation: entrar .5s ease-out both; }
+  .presentacion > :nth-child(2) { animation-delay: 60ms; }
+  .presentacion > :nth-child(3) { animation-delay: 120ms; }
+  .presentacion > :nth-child(n+4) { animation-delay: 180ms; }
+  .tema { animation: entrar .5s ease-out both; animation-delay: calc(200ms + var(--i) * 110ms); }
+  .tema:hover .tema-num { box-shadow: 0 0 22px color-mix(in srgb, var(--c) 70%, transparent); }
+  @keyframes entrar { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .presentacion > *, .tema { animation: none; }
+    .accion-principal, .tema-boton { transition: none; transform: none !important; }
+  }
+</style>

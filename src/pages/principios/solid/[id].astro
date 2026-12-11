@@ -1,0 +1,21 @@
+---
+// Lección de un principio SOLID.
+import LeccionPrincipio from '../../../components/curso/LeccionPrincipio.astro';
+import { PRINCIPIOS_SOLID, type PrincipioSolid } from '../../../contenido/solid';
+
+export function getStaticPaths() {
+  return PRINCIPIOS_SOLID.map((p) => ({ params: { id: p.id }, props: { principio: p } }));
+}
+
+interface Props {
+  principio: PrincipioSolid;
+}
+
+const { principio: p } = Astro.props;
+---
+
+<LeccionPrincipio
+  tipo="solid" id={p.id} nombre={p.nombre} lema={p.lema} definicion={p.definicion} sintoma={p.sintoma} practica={p.practica}
+  antes={p.antes} despues={p.despues} color={p.color} fondo={p.fondo}
+  insignia={`${p.letra} · ${p.siglas}`} subtitulo={`${p.ingles} · ${p.lema}`}
+/>

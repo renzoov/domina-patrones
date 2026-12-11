@@ -4,6 +4,8 @@ export interface Pilar {
   id: string;
   nombre: string;
   lema: string;
+  /** Frase de la tarjeta de la lección en la portada /poo. */
+  resumen: string;
   /** Párrafo principal; admite <strong> y <code>. */
   explicacion: string;
   codigo: string;
@@ -29,7 +31,8 @@ export const PILARES: Pilar[] = [
     id: 'abstraccion',
     nombre: 'Abstracción',
     lema: 'Quedarse con lo esencial',
-    explicacion: 'Abstraer es <strong>modelar solo lo que importa</strong> de un concepto para el problema que resuelves y dejar fuera el resto. Un "almacenamiento", para tu aplicación, es algo que guarda un archivo y devuelve una URL; cómo lo hace un proveedor concreto es un detalle. Las clases abstractas y las interfaces son las herramientas con las que se expresa esa idea en el código.',
+    resumen: 'Modelas solo lo que el problema necesita de un concepto y dejas fuera los detalles.',
+    explicacion: 'Abstraer es <strong>modelar solo lo que importa</strong> de un concepto para el problema que resuelves y dejar fuera el resto. Por ejemplo, para tu aplicación un "almacenamiento" es algo que guarda un archivo y devuelve su URL; cómo lo hace cada proveedor es un detalle. Las clases abstractas y las interfaces son las herramientas con las que se expresa esa idea en el código.',
     codigo: `// El modelo esencial: para la aplicación, "almacenar" es
 // subir un archivo y obtener su URL. Nada más.
 export interface Almacenamiento {
@@ -57,7 +60,8 @@ export class GestorComprobantes {
     id: 'encapsulamiento',
     nombre: 'Encapsulamiento',
     lema: 'Proteger el estado',
-    explicacion: 'Reúne los datos y las operaciones que los modifican dentro del mismo objeto y <strong>oculta los datos</strong> para que solo se puedan cambiar a través de esas operaciones. Así el objeto garantiza sus reglas (invariantes): por ejemplo, que el saldo nunca sea negativo.',
+    resumen: 'El objeto oculta sus datos: solo cambian a través de sus métodos, que cuidan sus reglas.',
+    explicacion: 'Encapsular es reunir en un mismo objeto los datos y las operaciones que los modifican, y <strong>ocultar los datos</strong> para que solo puedan cambiar a través de esas operaciones. Así el objeto hace cumplir sus reglas (sus invariantes): por ejemplo, que el saldo nunca quede negativo.',
     codigo: `export class CuentaBancaria {
   // Estado privado: nadie desde fuera puede cambiar el saldo a su antojo
   private saldo: number;
@@ -90,8 +94,9 @@ export class GestorComprobantes {
   {
     id: 'herencia',
     nombre: 'Herencia',
-    lema: 'Especializar',
-    explicacion: 'Una clase hija <strong>reutiliza y especializa</strong> el comportamiento de una clase base. Es útil, pero crea uno de los acoplamientos más fuertes que existen: la hija depende de los detalles de la base, y un cambio en la base puede romper a todas sus hijas.',
+    lema: 'Reutilizar y especializar',
+    resumen: 'Una clase hija reutiliza lo que hace su clase base y cambia solo lo que necesita distinto.',
+    explicacion: 'Con la herencia, una clase hija <strong>reutiliza</strong> el comportamiento de una clase base y lo <strong>especializa</strong>: agrega lo que le falta o redefine lo que necesita distinto. Es útil, pero crea uno de los acoplamientos más fuertes que existen: la hija depende de los detalles de la base, y un cambio en la base puede romper a todas sus hijas.',
     codigo: `// Clase base con lo común a todos los notificadores
 export abstract class Notificador {
   protected formatear(titulo: string, cuerpo: string): string {
@@ -123,7 +128,8 @@ export class NotificadorSlack extends Notificador {
     id: 'polimorfismo',
     nombre: 'Polimorfismo',
     lema: 'Un mensaje, muchas respuestas',
-    explicacion: 'Permite enviar <strong>el mismo mensaje</strong> a objetos de clases distintas y que cada uno responda con su propia implementación. Quien envía el mensaje no necesita saber la clase concreta: solo que el objeto cumple el contrato.',
+    resumen: 'Envías el mismo mensaje a objetos de clases distintas y cada uno responde a su manera.',
+    explicacion: 'El polimorfismo permite enviar <strong>el mismo mensaje</strong> (llamar al mismo método) a objetos de clases distintas y que cada uno responda con su propia implementación. Quien envía el mensaje no necesita saber de qué clase es el objeto: solo que cumple el contrato.',
     codigo: `export interface MedioDePago {
   cobrar(monto: number): Promise<void>;
 }
@@ -161,6 +167,8 @@ export interface Relacion {
   id: string;
   nombre: string;
   subtitulo: string;
+  /** Frase de la tarjeta de la lección en la portada /poo. */
+  resumen: string;
   uml: string;
   etiqueta: string;
   texto: string;
@@ -173,6 +181,7 @@ export const RELACIONES: Relacion[] = [
     id: 'dependencia',
     nombre: 'Dependencia',
     subtitulo: 'Uso temporal',
+    resumen: 'Una clase usa a otra solo durante un método (como parámetro o variable local) y no la guarda.',
     uml: 'Línea discontinua con flecha abierta ( - - -> )',
     etiqueta: 'Acoplamiento más débil',
     texto: 'La clase A usa a la clase B solo durante una operación: B llega como parámetro o se crea dentro de un método. Cuando el método termina, A ya no guarda ninguna referencia a B.',
@@ -188,10 +197,11 @@ export const RELACIONES: Relacion[] = [
   {
     id: 'asociacion',
     nombre: 'Asociación',
-    subtitulo: 'Conocimiento sostenido',
+    subtitulo: 'Colaboración duradera',
+    resumen: 'Una clase guarda a otra como atributo y colabora con ella, pero cada una existe por su cuenta.',
     uml: 'Línea continua; la flecha (opcional) indica quién conoce a quién',
     etiqueta: 'Referencia guardada',
-    texto: 'La clase A guarda una referencia a la clase B como atributo y colabora con ella durante su vida. Cada objeto existe de forma independiente.',
+    texto: 'La clase A guarda una referencia a la clase B como atributo y colabora con ella mientras exista, no solo durante un método. A no crea a B ni controla cuánto vive: cada objeto existe por su cuenta.',
     codigo: `export class CuentaUsuario {
   // Asociación: guarda una referencia al perfil, pero ambos viven por separado
   constructor(private readonly perfil: PerfilPublico) {}
@@ -207,9 +217,10 @@ export const RELACIONES: Relacion[] = [
     id: 'agregacion',
     nombre: 'Agregación',
     subtitulo: 'Todo-parte débil',
+    resumen: 'Un todo agrupa partes que llegan desde fuera y siguen existiendo si el todo desaparece.',
     uml: 'Línea con rombo hueco en el lado del todo ( ◇— )',
     etiqueta: 'Partes independientes',
-    texto: 'Un tipo especial de asociación "todo-parte": el todo agrupa partes que pueden existir sin él. Suelen llegar desde fuera, por ejemplo por el constructor.',
+    texto: 'Es un tipo especial de asociación, de "todo-parte": el todo agrupa partes que pueden existir sin él. Las partes suelen llegar desde fuera (por ejemplo, por el constructor) y pueden pertenecer a más de un todo a la vez.',
     codigo: `export class EquipoDesarrollo {
   // Agregación: los ingenieros existen antes que el equipo
   // y siguen existiendo si el equipo se disuelve
@@ -225,6 +236,7 @@ export const RELACIONES: Relacion[] = [
     id: 'composicion',
     nombre: 'Composición',
     subtitulo: 'Todo-parte fuerte',
+    resumen: 'El todo crea sus partes y es su único dueño: si el todo desaparece, sus partes también.',
     uml: 'Línea con rombo relleno en el lado del todo ( ◆— )',
     etiqueta: 'Dueño del ciclo de vida',
     texto: 'El todo crea sus partes y es responsable de ellas. Las partes no se comparten y no tienen sentido fuera del todo: si el todo desaparece, ellas también.',
