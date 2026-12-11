@@ -1,10 +1,10 @@
-# Arquetipo — Patrones de diseño de software
+# domina.patrones — Patrones de diseño de software
 
 Web educativa en español para aprender diseño de software, desde los fundamentos de la Programación Orientada a Objetos hasta los 23 patrones de diseño GoF, con ejemplos realistas, diagramas y código en 8 lenguajes (C#, Python, Java, Go, TypeScript, JavaScript, Rust y PHP).
 
 Construida con [Astro](https://astro.build) y [Tailwind CSS](https://tailwindcss.com).
 
-![Página de inicio de Arquetipo: «Escribe código que se pueda cambiar sin miedo», con un ejemplo de código acoplado y desacoplado y la ruta de aprendizaje en 5 pasos](docs/capturas/inicio.png)
+![Página de inicio de domina.patrones: «Escribe código que se pueda cambiar sin miedo», con un ejemplo de código acoplado y desacoplado y la ruta de aprendizaje en 5 pasos](docs/capturas/inicio.png)
 
 ## Inicio rápido
 

@@ -41,7 +41,7 @@ const href = (p: PatternData) => rutaPatron(p.slug);
 const ejemplos = LENGUAJES.map((l) => ({ lenguaje: l, ejemplo: ejemplo(l, pattern.slug) }));
 ---
 
-<Layout title={`${pattern.name} · ${pattern.categoryLabel} · Arquetipo`} description={pattern.purpose}>
+<Layout title={`${pattern.name} · ${pattern.categoryLabel} · domina.patrones`} description={pattern.purpose}>
   <Navbar />
 
   <main class="w-full bg-background min-h-screen">

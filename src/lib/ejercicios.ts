@@ -1,5 +1,6 @@
 // Motor de los ejercicios (se ejecuta en el navegador): sorteo de preguntas, mezcla de alternativas,
 // memoria de las preguntas recientes y dibujo de una pregunta con su corrección inmediata.
+import { leerClave } from './almacen';
 
 export interface PreguntaCliente {
   id: string;
@@ -59,7 +60,7 @@ export function sortear(preguntas: PreguntaCliente[], cuotas: Cuota[], recientes
 // ── Memoria en el navegador (puede no estar disponible: modo privado, cookies bloqueadas…) ──
 export function leerJson<T>(clave: string, porDefecto: T): T {
   try {
-    const texto = localStorage.getItem(clave);
+    const texto = leerClave(clave);
     return texto ? (JSON.parse(texto) as T) : porDefecto;
   } catch {
     return porDefecto;
@@ -74,8 +75,8 @@ export function guardarJson(clave: string, valor: unknown): void {
   }
 }
 
-export const claveRecientes = (seccion: string) => `arquetipo-ejercicios-recientes-${seccion}`;
-export const claveMejor = (seccion: string) => `arquetipo-ejercicios-mejor-${seccion}`;
+export const claveRecientes = (seccion: string) => `domina-patrones-ejercicios-recientes-${seccion}`;
+export const claveMejor = (seccion: string) => `domina-patrones-ejercicios-mejor-${seccion}`;
 
 export interface Resultado {
   aciertos: number;

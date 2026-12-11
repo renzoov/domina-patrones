@@ -20,7 +20,7 @@ const pilares = await Promise.all(PILARES.map(async (p) => ({ ...p, html: await 
 const relaciones = await Promise.all(RELACIONES.map(async (r) => ({ ...r, html: await resaltar(r.codigo) })));
 ---
 
-<Layout title={`${e.titulo} · Arquetipo`} description={e.descripcion}>
+<Layout title={`${e.titulo} · domina.patrones`} description={e.descripcion}>
   <Navbar />
 
   <main class="w-full bg-background min-h-screen">

@@ -1,4 +1,4 @@
-// Genera los 30 diagramas de clases de Arquetipo con Archify (interfaz en español)
+// Genera los 30 diagramas de clases de domina.patrones con Archify (interfaz en español)
 // y los copia a public/diagrams con el estilo de ajuste al iframe (ajuste-diagramas.html).
 // Requiere la skill Archify en .claude/skills/archify (no se versiona).
 //
@@ -21,7 +21,7 @@ if (!existsSync(archify)) {
 }
 
 // Los archivos intermedios de Archify (spec, recibos, html sin ajustar) van a una carpeta temporal
-const trabajo = mkdtempSync(join(tmpdir(), 'arquetipo-diagramas-'));
+const trabajo = mkdtempSync(join(tmpdir(), 'domina-patrones-diagramas-'));
 
 // ── Ayudantes ──
 const m = (name, parameters = '', returns = 'void', extra = {}) => ({ name, parameters, returns, visibility: 'public', ...extra });

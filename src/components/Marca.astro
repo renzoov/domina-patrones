@@ -1,0 +1,21 @@
+---
+// Nombre de la web, "domina.patrones", con el mismo formato que domina.js, domina.html y domina.git.
+// Tipografía: Bricolage Grotesque (se carga en el Layout solo con las letras del nombre).
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+---
+
+<span class:list={['marca', className]}>domina<span class="text-secondary-container">.</span><span class="text-primary-container">patrones</span></span>
+
+<style>
+  .marca {
+    font-family: 'Bricolage Grotesque', 'Space Grotesk', sans-serif;
+    font-weight: 800;
+    font-variation-settings: 'opsz' 48;
+    letter-spacing: -0.02em;
+    color: var(--color-primary);
+    white-space: nowrap;
+  }
+</style>

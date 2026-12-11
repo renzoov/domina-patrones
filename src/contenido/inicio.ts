@@ -1,7 +1,7 @@
 // Contenido de la página de inicio.
 
 export const META = {
-  titulo: 'Arquetipo · Patrones de diseño de software',
+  titulo: 'domina.patrones · Patrones de diseño de software',
   descripcion: 'Guía gratuita de POO, principios de diseño, SOLID y los 23 patrones de diseño clásicos, con casos reales, diagramas y código en 8 lenguajes.',
 };
 

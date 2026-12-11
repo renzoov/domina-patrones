@@ -3,8 +3,8 @@
 
 export const ui = {
   // Marca y navegación
-  marcaSubtitulo: 'patrones de diseño de software',
-  irAlInicio: 'Arquetipo, ir al inicio',
+  marcaSubtitulo: 'diseño de software paso a paso',
+  irAlInicio: 'domina.patrones, ir al inicio',
   navPoo: 'POO',
   navDiseno: 'Diseño',
   navSolid: 'SOLID',
