@@ -1,0 +1,84 @@
+---
+// Franja del diagrama de una lección: ocupa todo el ancho (texto + columna de ejercicios) para que el
+// diagrama de Archify se vea completo. "Ver en grande" lo abre casi a pantalla completa (útil en el teléfono).
+import DiagramaArchify from '../DiagramaArchify.astro';
+
+interface Props {
+  archivo: string;
+  titulo: string;
+  /** Encabezado de la franja. */
+  encabezado?: string;
+}
+
+const { archivo, titulo, encabezado = 'Diagrama de clases' } = Astro.props;
+---
+
+<section class="leccion-franja franja" id="diagrama" data-franja-diagrama>
+  <div class="franja-cabeza">
+    <div>
+      <h2 class="titulo-seccion"><span class="material-symbols-outlined text-primary-container">schema</span>{encabezado}</h2>
+      <p>Arrastra para moverlo, usa los botones para el zoom y haz clic en una clase para resaltar sus relaciones.</p>
+    </div>
+    <button type="button" class="ver-grande" data-ver-grande>
+      <span class="material-symbols-outlined text-[18px]">fullscreen</span>Ver en grande
+    </button>
+  </div>
+  <DiagramaArchify archivo={archivo} titulo={titulo} />
+
+  <dialog class="dialogo" data-dialogo-diagrama aria-label={titulo}>
+    <div class="dialogo-cabeza">
+      <span>{titulo}</span>
+      <button type="button" data-cerrar-dialogo>Cerrar <span class="material-symbols-outlined text-[18px]">close</span></button>
+    </div>
+    <iframe data-src={`/diagrams/${archivo}`} title={`${titulo} en grande`}></iframe>
+  </dialog>
+</section>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-franja-diagrama]').forEach((franja) => {
+      if (franja.dataset.listo) return;
+      franja.dataset.listo = 'true';
+      const dialogo = franja.querySelector<HTMLDialogElement>('[data-dialogo-diagrama]')!;
+      const marco = dialogo.querySelector('iframe')!;
+      franja.querySelector('[data-ver-grande]')!.addEventListener('click', () => {
+        if (!marco.src) marco.src = marco.dataset.src!; // se carga solo si alguien lo abre
+        dialogo.showModal();
+      });
+      dialogo.querySelector('[data-cerrar-dialogo]')!.addEventListener('click', () => dialogo.close());
+      // Clic fuera del recuadro: cierra
+      dialogo.addEventListener('click', (e) => { if (e.target === dialogo) dialogo.close(); });
+    });
+  });
+</script>
+
+<style>
+  .franja-cabeza { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+  .franja-cabeza p { margin: 4px 0 0; font-size: 14.5px; color: var(--color-outline); }
+  .ver-grande {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+    border: 1px solid color-mix(in srgb, var(--color-primary-container) 50%, transparent);
+    background: color-mix(in srgb, var(--color-primary-container) 10%, transparent);
+    color: var(--color-primary-container); font: 600 13.5px var(--font-body);
+  }
+  .ver-grande:hover { background: color-mix(in srgb, var(--color-primary-container) 18%, transparent); }
+
+  .dialogo {
+    width: 96vw; height: 94vh; max-width: none; max-height: none; padding: 0; margin: auto;
+    border: 1px solid var(--color-surface-container-highest); border-radius: 16px; background: var(--color-surface-container-lowest);
+  }
+  .dialogo::backdrop { background: rgba(5, 7, 12, .8); backdrop-filter: blur(4px); }
+  .dialogo-cabeza {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px;
+    border-bottom: 1px solid var(--color-surface-container-high); color: var(--color-primary); font: 600 15px var(--font-body);
+  }
+  .dialogo-cabeza button {
+    display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--color-surface-container-highest); background: var(--color-surface-container-low); color: var(--color-on-surface-variant); font: 13px var(--font-body);
+  }
+  .dialogo iframe { display: block; width: 100%; height: calc(100% - 52px); border: 0; }
+
+  @media (max-width: 640px) {
+    .franja-cabeza { flex-direction: column; align-items: flex-start; }
+  }
+</style>

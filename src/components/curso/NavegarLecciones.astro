@@ -1,0 +1,29 @@
+---
+// Enlaces a la lección anterior y siguiente, en el orden del menú lateral del botón.
+import { vecinas, type IdBoton } from '../../data/temario';
+
+interface Props {
+  boton: IdBoton;
+  aqui: string;
+}
+
+const { boton, aqui } = Astro.props;
+const { anterior, actual, siguiente } = vecinas(boton, aqui);
+// Si la siguiente lección abre otra sección, se avisa
+const cambiaDeSeccion = siguiente && siguiente.seccion !== actual.seccion;
+---
+
+<nav class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 border-t border-surface-container-high" aria-label="Otras lecciones">
+  {anterior ? (
+    <a href={anterior.href} class="p-4 rounded-xl bg-surface-container-low border border-surface-container-high hover:border-primary-container/40 transition-colors flex flex-col gap-1">
+      <span class="font-telemetry text-[11px] text-on-surface-variant">← Anterior</span>
+      <span class="font-headline text-base font-semibold text-primary">{anterior.titulo}</span>
+    </a>
+  ) : <span></span>}
+  {siguiente && (
+    <a href={siguiente.href} class="p-4 rounded-xl bg-surface-container-low border border-surface-container-high hover:border-primary-container/40 transition-colors flex flex-col gap-1 sm:items-end text-right">
+      <span class="font-telemetry text-[11px] text-on-surface-variant">{cambiaDeSeccion ? `Siguiente sección: ${siguiente.seccion.n} · ${siguiente.seccion.titulo} →` : 'Siguiente →'}</span>
+      <span class="font-headline text-base font-semibold text-primary">{siguiente.titulo}</span>
+    </a>
+  )}
+</nav>

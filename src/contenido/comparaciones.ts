@@ -7,7 +7,7 @@ interface Solucion {
   codigo: string;
 }
 
-interface Comparacion {
+export interface Comparacion {
   id: string;
   /** Slugs de los patrones comparados, en el orden de las columnas. */
   patrones: string[];

@@ -1,0 +1,113 @@
+---
+// Cuadro "Ponte a prueba" de una lección: una pregunta a la vez, con corrección inmediata.
+// Cada ronda saca `porRonda` preguntas del banco del tema, priorizando las que no salieron en la ronda anterior.
+import type { PreguntaCliente } from '../../lib/ejercicios';
+
+interface Props {
+  preguntas: PreguntaCliente[];
+  porRonda?: number;
+  /** Color del cuadro (el del botón o la sección). */
+  color?: string;
+}
+
+const { preguntas, porRonda = 5, color = 'var(--color-tertiary-fixed-dim)' } = Astro.props;
+---
+
+<section class="cuadro" data-cuadro-ejercicios data-por-ronda={Math.min(porRonda, preguntas.length)} style={`--c:${color}`} aria-labelledby="cuadro-titulo">
+  <div class="cuadro-cabeza">
+    <h2 id="cuadro-titulo"><span class="material-symbols-outlined text-[20px]">quiz</span>Ponte a prueba</h2>
+    <span class="cuadro-paso" data-paso></span>
+  </div>
+  <div class="cuadro-barra" aria-hidden="true"><i data-barra></i></div>
+  <div data-pregunta></div>
+  <div class="cuadro-pie" data-pie></div>
+  <script is:inline type="application/json" data-banco set:html={JSON.stringify(preguntas).replace(/</g, '\\u003c')}></script>
+</section>
+
+<script>
+  import { barajar, dibujarPregunta, type PreguntaCliente } from '../../lib/ejercicios';
+
+  document.addEventListener('astro:page-load', () => {
+    const cuadro = document.querySelector<HTMLElement>('[data-cuadro-ejercicios]');
+    if (!cuadro || cuadro.dataset.listo) return;
+    cuadro.dataset.listo = 'true';
+
+    const banco = JSON.parse(cuadro.querySelector('[data-banco]')!.textContent!) as PreguntaCliente[];
+    const porRonda = Number(cuadro.dataset.porRonda);
+    const zona = cuadro.querySelector<HTMLElement>('[data-pregunta]')!;
+    const pie = cuadro.querySelector<HTMLElement>('[data-pie]')!;
+    const paso = cuadro.querySelector<HTMLElement>('[data-paso]')!;
+    const barra = cuadro.querySelector<HTMLElement>('[data-barra]')!;
+
+    let anteriores = new Set<string>();
+    let ronda: PreguntaCliente[] = [];
+    let n = 0;
+    let aciertos = 0;
+
+    const boton = (texto: string, accion: () => void) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cuadro-boton';
+      b.textContent = texto;
+      b.addEventListener('click', accion);
+      return b;
+    };
+
+    function nuevaRonda() {
+      // Primero las que no salieron en la ronda anterior; si faltan, se completa con el resto
+      const frescas = barajar(banco.filter((p) => !anteriores.has(p.id)));
+      ronda = [...frescas, ...barajar(banco.filter((p) => anteriores.has(p.id)))].slice(0, porRonda);
+      anteriores = new Set(ronda.map((p) => p.id));
+      n = 0;
+      aciertos = 0;
+      mostrar();
+    }
+
+    function mostrar() {
+      pie.replaceChildren();
+      barra.style.width = `${(n / ronda.length) * 100}%`;
+      if (n === ronda.length) {
+        paso.textContent = `${ronda.length}/${ronda.length}`;
+        const final = document.createElement('div');
+        final.className = 'cuadro-final';
+        final.innerHTML = `<strong>${aciertos}/${ronda.length}</strong><span>${aciertos === ronda.length ? '¡Perfecto! Dominas este tema.' : 'respuestas correctas'}</span>`;
+        zona.replaceChildren(final);
+        pie.append(boton('Otra ronda', nuevaRonda));
+        return;
+      }
+      paso.textContent = `${n + 1}/${ronda.length}`;
+      zona.replaceChildren(
+        dibujarPregunta(ronda[n], {
+          alResponder: (acerto) => {
+            if (acerto) aciertos++;
+            pie.append(boton(n + 1 === ronda.length ? 'Ver resultado' : 'Siguiente →', () => { n++; mostrar(); }));
+          },
+        }),
+      );
+    }
+
+    nuevaRonda();
+  });
+</script>
+
+<style>
+  .cuadro {
+    padding: 20px; border-radius: 16px; background: var(--color-surface-container-low);
+    border: 1px solid color-mix(in srgb, var(--c) 35%, var(--color-surface-container-high));
+  }
+  .cuadro-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .cuadro-cabeza h2 { display: flex; align-items: center; gap: 8px; margin: 0; font: 700 18px var(--font-headline); color: var(--color-primary); }
+  .cuadro-cabeza h2 span { color: var(--c); }
+  .cuadro-paso { font: 500 12px var(--font-telemetry); color: var(--color-outline); }
+  .cuadro-barra { height: 5px; margin: 12px 0 18px; border-radius: 3px; background: var(--color-surface-container-high); overflow: hidden; }
+  .cuadro-barra i { display: block; height: 100%; width: 0; background: var(--c); transition: width .3s; }
+  .cuadro-pie { display: flex; justify-content: flex-end; margin-top: 14px; }
+  .cuadro-pie:empty { display: none; }
+  .cuadro :global(.cuadro-boton) {
+    padding: 9px 18px; border-radius: 999px; border: 0; cursor: pointer;
+    background: var(--color-primary-container); color: var(--color-on-primary); font: 700 14px var(--font-body);
+  }
+  .cuadro :global(.cuadro-boton:hover) { background: var(--color-primary-fixed); }
+  .cuadro :global(.cuadro-final) { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 0 6px; color: var(--color-on-surface-variant); }
+  .cuadro :global(.cuadro-final strong) { font: 700 44px var(--font-code); color: var(--color-primary); }
+</style>

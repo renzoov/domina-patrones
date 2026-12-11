@@ -1,0 +1,148 @@
+---
+// Layout del curso: menú lateral con el temario del botón activo, cabecera con los cuatro botones
+// y el contenido. Las lecciones usan la grilla .leccion (texto + cuadro de ejercicios a la derecha).
+import Layout from './Layout.astro';
+import MenuLateral from '../components/curso/MenuLateral.astro';
+import { BOTONES, type IdBoton } from '../data/temario';
+
+interface Props {
+  title: string;
+  description?: string;
+  boton: IdBoton;
+}
+
+const { title, description, boton } = Astro.props;
+const aqui = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<Layout title={title} description={description}>
+  <div class="curso" data-curso>
+    <MenuLateral boton={boton} aqui={aqui} />
+    <div class="velo" data-cerrar-menu aria-hidden="true"></div>
+
+    <div class="principal">
+      <header class="cabecera">
+        <button type="button" class="abrir-menu" data-abrir-menu aria-controls="menu-curso" aria-expanded="false">
+          <span class="material-symbols-outlined text-[20px]">menu</span>Temario
+        </button>
+        <nav class="botones" aria-label="Temas del curso">
+          {BOTONES.map((b) => (
+            <a href={b.href} class:list={['boton', { activo: b.id === boton }]} style={`--c:${b.color}`} aria-current={b.id === boton ? 'true' : undefined}>
+              <span class="led" aria-hidden="true"></span>{b.titulo}
+            </a>
+          ))}
+        </nav>
+      </header>
+
+      <main id="contenido">
+        <slot />
+      </main>
+
+      <footer class="pie">
+        <span>domina.patrones · diseño de software en español, libre y sin registro. Tu progreso se guarda solo en este navegador.</span>
+        <a href="https://github.com/renzoov/domina-patrones" target="_blank" rel="noopener noreferrer">Código en GitHub</a>
+      </footer>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  // Menú en el teléfono: se abre con "Temario" y se cierra con el velo, con Esc o al navegar
+  document.addEventListener('astro:page-load', () => {
+    const curso = document.querySelector<HTMLElement>('[data-curso]');
+    if (!curso) return;
+    const boton = curso.querySelector<HTMLButtonElement>('[data-abrir-menu]')!;
+    const cambiar = (abierto: boolean) => {
+      curso.classList.toggle('menu-abierto', abierto);
+      boton.setAttribute('aria-expanded', String(abierto));
+    };
+    boton.addEventListener('click', () => cambiar(!curso.classList.contains('menu-abierto')));
+    curso.querySelector('[data-cerrar-menu]')!.addEventListener('click', () => cambiar(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cambiar(false); });
+  });
+</script>
+
+<style>
+  .curso { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 100vh; }
+  .principal { min-width: 0; display: flex; flex-direction: column; }
+  main { flex: 1; }
+
+  .cabecera {
+    position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 14px;
+    padding: 12px clamp(16px, 3vw, 40px); background: rgba(17, 19, 26, .88); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--color-surface-container-high);
+  }
+  .abrir-menu {
+    display: none; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--color-surface-container-high); background: var(--color-surface-container-low);
+    color: var(--color-primary); font: 600 14px var(--font-body);
+  }
+  .botones { display: flex; gap: 6px; padding: 4px; border-radius: 12px; background: var(--color-surface-container-lowest); border: 1px solid var(--color-surface-container-high); }
+  .boton {
+    display: flex; align-items: center; gap: 9px; padding: 8px 16px; border-radius: 9px; white-space: nowrap;
+    font: 600 14px var(--font-body); color: var(--color-outline); transition: color .15s, background-color .15s;
+  }
+  .boton:hover { color: var(--color-primary); background: rgba(255, 255, 255, .04); }
+  .led { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--c) 30%, #2a2d33); }
+  .boton.activo { color: var(--color-primary); background: color-mix(in srgb, var(--c) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent); }
+  .boton.activo .led { background: var(--c); box-shadow: 0 0 8px var(--c); }
+
+  .pie {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 22px clamp(16px, 3vw, 40px);
+    border-top: 1px solid var(--color-surface-container-high); font-size: 13px; color: var(--color-outline);
+  }
+  .pie a:hover { color: var(--color-primary); }
+
+  .velo { display: none; }
+
+  @media (max-width: 960px) {
+    .curso { grid-template-columns: minmax(0, 1fr); }
+    .abrir-menu { display: inline-flex; }
+    .botones { overflow-x: auto; scrollbar-width: none; }
+    .boton { padding: 8px 12px; }
+    .curso.menu-abierto .velo { display: block; position: fixed; inset: 0; z-index: 50; background: rgba(5, 7, 12, .6); }
+  }
+  @media (max-width: 640px) {
+    .cabecera { flex-wrap: wrap; gap: 10px; }
+    .botones { width: 100%; }
+    .boton { flex: 1; justify-content: center; padding: 8px 6px; font-size: 13px; }
+    .led { display: none; }
+  }
+
+  /* ── Grilla de una lección: el texto a la izquierda y el cuadro de ejercicios fijo a la derecha.
+     .franja ocupa las dos columnas (diagramas). Bajo 1440 px, los ejercicios pasan abajo. ── */
+  :global(.leccion) {
+    display: grid; grid-template-columns: minmax(0, 880px) minmax(380px, 1fr); column-gap: 40px; align-items: start;
+    padding: 26px clamp(16px, 3vw, 40px) 72px;
+  }
+  :global(.leccion-cabeza) { grid-column: 1 / -1; max-width: 1300px; }
+  :global(.leccion-franja) { grid-column: 1 / -1; max-width: 1300px; width: 100%; margin-top: 44px; }
+  :global(.leccion-texto) { grid-column: 1; min-width: 0; }
+  :global(.leccion-practica) { grid-column: 2; align-self: stretch; min-width: 0; }
+  :global(.leccion-practica > *) { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; scrollbar-width: thin; }
+  :global(.leccion.sin-practica) { grid-template-columns: minmax(0, 1300px); }
+  :global(.leccion.sin-practica .leccion-texto) { max-width: 1300px; }
+
+  /* Piezas comunes de las lecciones */
+  :global(.titulo-seccion) {
+    display: flex; align-items: center; gap: 10px; margin: 0;
+    font: 700 22px/1.2 var(--font-headline); text-transform: uppercase; color: var(--color-primary);
+  }
+  :global(.tarjeta) {
+    display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; border-radius: 14px;
+    background: color-mix(in srgb, var(--color-surface-container-lowest) 90%, transparent); border: 1px solid var(--color-surface-container-high);
+  }
+  :global(.tarjeta > h2), :global(.tarjeta > h3) {
+    display: flex; align-items: center; gap: 8px; margin: 0;
+    font: 700 12px var(--font-badge); letter-spacing: .12em; text-transform: uppercase;
+  }
+  :global(.tarjeta > p) { margin: 0; font-size: 15px; line-height: 1.65; color: rgb(226 232 240); }
+  :global(.tarjeta > ul) { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  :global(.tarjeta > ul > li) { display: flex; gap: 10px; font-size: 14px; line-height: 1.6; color: rgb(226 232 240); }
+
+  @media (max-width: 1439px) {
+    :global(.leccion) { grid-template-columns: minmax(0, 1fr); }
+    :global(.leccion-texto), :global(.leccion-practica) { grid-column: 1; max-width: 960px; }
+    :global(.leccion-practica > *) { position: static; max-height: none; margin-top: 48px; }
+  }
+</style>
