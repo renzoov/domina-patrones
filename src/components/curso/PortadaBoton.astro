@@ -51,6 +51,17 @@ const total = b.secciones.reduce((n, s) => n + s.lecciones.length, 0);
   };
   document.addEventListener('astro:page-load', pintar);
   document.addEventListener(EVENTO_PROGRESO, pintar);
+
+  // Enlaces de la web anterior: /fundamentos/poo#herencia, /comparaciones#strategy-state, /lenguajes/go#proxy…
+  // llegan aquí por public/_redirects con su #ancla (el navegador la conserva). Si el ancla nombra una
+  // lección de esta portada, se abre esa lección (con el ?lenguaje= de la URL, si lo hay).
+  document.addEventListener('astro:page-load', () => {
+    const ancla = decodeURIComponent(location.hash.slice(1));
+    if (!ancla || document.getElementById(ancla)) return;
+    const carta = [...document.querySelectorAll<HTMLAnchorElement>('.carta[data-progreso]')]
+      .find((c) => c.dataset.progreso!.split(':')[1] === ancla);
+    if (carta) location.replace(carta.getAttribute('href')! + location.search);
+  });
 </script>
 
 <style>

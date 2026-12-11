@@ -1,6 +1,7 @@
-// Íconos de Material Symbols que usa la web, extraídos del código fuente al compilar.
-// Así se descarga una fuente con solo esos íconos (unos pocos KB) en lugar de la completa (más de 1 MB),
-// y un ícono nuevo se incluye solo, sin mantener una lista a mano.
+// Comprueba al compilar que public/fuentes/iconos.woff2 tenga todos los íconos de Material Symbols que usa
+// la web. La fuente solo trae esos íconos (unos 7 KB en lugar de más de 1 MB); si se usa uno nuevo, hay que
+// regenerarla con `npm run descargar:fuentes`, y el build se detiene hasta hacerlo.
+import INCLUIDOS from '../data/iconos-fuente.json';
 
 const fuentes = import.meta.glob(['/src/**/*.astro', '/src/**/*.ts', '!/src/codigo/**'], {
   query: '?raw',
@@ -17,7 +18,9 @@ const nombres = new Set<string>();
 for (const texto of Object.values(fuentes)) {
   for (const patron of PATRONES) for (const [, nombre] of texto.matchAll(patron)) nombres.add(nombre);
 }
-if (!nombres.size) throw new Error('No se encontró ningún ícono de Material Symbols en el código');
 
-/** URL de Google Fonts con solo los íconos usados (la API exige la lista en orden alfabético). */
-export const URL_ICONOS = `https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=${[...nombres].sort().join(',')}&display=block`;
+const incluidos = new Set<string>(INCLUIDOS);
+const faltan = [...nombres].filter((n) => !incluidos.has(n));
+if (faltan.length) {
+  throw new Error(`La fuente de íconos no incluye: ${faltan.join(', ')}. Ejecuta npm run descargar:fuentes`);
+}

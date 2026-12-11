@@ -40,7 +40,7 @@ const actual = b.secciones.find((s) => s.lecciones.some((l) => l.href === aqui))
           <summary>
             <span class="num" aria-hidden="true">{s.n}</span>
             <span class="nombre"><span class="sr-only">Sección {s.n}: </span>{s.titulo}</span>
-            <span class="cuenta" title={`${s.lecciones.length} lecciones`}>{s.lecciones.length}/{s.lecciones.length}</span>
+            <span class="cuenta" title={`Lecciones estudiadas de ${s.lecciones.length}`}><b data-cuenta-seccion>0</b>/{s.lecciones.length}</span>
             <svg class="flecha" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
           </summary>
           <ol class="lecciones">
@@ -87,6 +87,9 @@ const actual = b.secciones.find((s) => s.lecciones.some((l) => l.href === aqui))
         if (hecha) n++;
       });
       total += n;
+      const cuenta = seccion.querySelector<HTMLElement>('[data-cuenta-seccion]');
+      if (cuenta) cuenta.textContent = String(n);
+      seccion.classList.toggle('completa', n > 0 && n === seccion.querySelectorAll('[data-progreso]').length);
     });
     const maximo = Number(menu.querySelector<HTMLElement>('[data-total]')!.dataset.total);
     menu.querySelector('[data-cuenta-total]')!.textContent = String(total);
@@ -134,6 +137,8 @@ const actual = b.secciones.find((s) => s.lecciones.some((l) => l.href === aqui))
     font: 700 11px var(--font-telemetry); background: var(--color-surface-container-lowest); border: 2px solid var(--c); color: var(--c);
   }
   .cuenta { font: 500 11px var(--font-telemetry); color: var(--color-on-surface-variant); }
+  .cuenta b { font-weight: 700; color: var(--color-on-surface); }
+  .seccion.completa .cuenta, .seccion.completa .cuenta b { color: var(--color-secondary-container); }
   .flecha { width: 14px; height: 14px; fill: none; stroke: var(--color-on-surface-variant); stroke-width: 2; transition: transform .2s; }
   details[open] .flecha { transform: rotate(180deg); }
 

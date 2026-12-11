@@ -4,7 +4,7 @@ Web educativa en español para aprender diseño de software, desde los fundament
 
 Construida con [Astro](https://astro.build) y [Tailwind CSS](https://tailwindcss.com).
 
-![Página de inicio de domina.patrones: «Escribe código que se pueda cambiar sin miedo», con un ejemplo de código acoplado y desacoplado y la ruta de aprendizaje en 5 pasos](docs/capturas/inicio.png)
+![Página de inicio de domina.patrones: «Diseña código que se pueda cambiar sin miedo», con los cuatro temas como un recorrido numerado y los accesos de «Para el camino»](docs/capturas/inicio.png)
 
 ## Inicio rápido
 
@@ -19,77 +19,76 @@ Requiere Node 22 o superior.
 
 ## Capturas
 
-### Catálogo de patrones
+### Un curso con cuatro temas
 
-Los 23 patrones se buscan por el problema que resuelven, se filtran por categoría y muestran el progreso de estudio.
+La web se recorre como un curso: arriba, cuatro botones (POO · Principios · 23 patrones · Ejemplos); a la izquierda, el temario del tema con las lecciones estudiadas marcadas. Cada botón abre primero una portada con todas sus lecciones.
 
-![Catálogo con los 23 patrones, filtros por categoría y barra de progreso](docs/capturas/catalogo.png)
+![Portada de 23 patrones: las lecciones agrupadas por categoría, con las estudiadas marcadas](docs/capturas/portada-patrones.png)
 
-### Página de un patrón
+### Lección de un patrón
 
-Cada patrón explica un caso real, el problema sin el patrón y cómo lo resuelve. Trae un diagrama de clases interactivo y el mismo caso implementado en 8 lenguajes.
+Cada patrón explica un caso real, el problema sin el patrón y cómo lo resuelve, con un diagrama de clases interactivo, el código y un cuadro de ejercicios al costado.
 
-![Página del patrón Strategy: caso real, problema y solución](docs/capturas/patron.png)
+![Lección del patrón Strategy: caso real, problema, solución y cuadro de ejercicios](docs/capturas/patron.png)
 
-| Diagrama de clases interactivo | El mismo caso en tu lenguaje |
+| Diagrama de clases interactivo | El mismo caso en 8 lenguajes |
 | :-: | :-: |
-| ![Diagrama de clases del patrón Strategy hecho con Archify](docs/capturas/patron-diagrama.png) | ![Código de Strategy en TypeScript con selector de 8 lenguajes](docs/capturas/patron-lenguajes.png) |
+| ![Diagrama de clases del patrón Strategy hecho con Archify](docs/capturas/patron-diagrama.png) | ![Ejemplo de Strategy en Go, con el selector de lenguaje](docs/capturas/ejemplos.png) |
 
-### Principios SOLID
+### Principios y patrones que se confunden
 
-Cada principio explica qué dice, cómo reconocer que no se cumple, y trae un diagrama y el código antes y después de aplicarlo.
-
-![Principio de Responsabilidad Única con su diagrama de clases](docs/capturas/solid.png)
-
-### Patrones que se confunden
-
-![Comparación entre Strategy y State: el caso y la tabla de diferencias](docs/capturas/comparaciones.png)
-
-### Ejercicios y buscador
-
-| Exámenes con corrección inmediata | Buscador global (Ctrl+K) |
+| Principios de diseño y SOLID | Patrones que se confunden |
 | :-: | :-: |
-| ![Pregunta de ejercicios respondida, con la explicación y un enlace para repasar](docs/capturas/ejercicios.png) | ![Buscador abierto con resultados para «deshacer»](docs/capturas/buscador.png) |
+| ![Lección del principio de Responsabilidad Única](docs/capturas/solid.png) | ![Comparación entre Strategy y State: el caso, la tabla de diferencias y ejercicios](docs/capturas/comparaciones.png) |
+
+### Exámenes, progreso y buscador
+
+| Exámenes con corrección inmediata | Mi progreso |
+| :-: | :-: |
+| ![Pregunta del examen de patrones respondida, con la explicación y un enlace para repasar](docs/capturas/ejercicios.png) | ![Mi progreso: lecciones estudiadas por tema y resultados de los exámenes](docs/capturas/progreso.png) |
+
+![Buscador abierto con resultados para «deshacer»](docs/capturas/buscador.png)
 
 ### En el móvil
 
 <p align="center">
   <img src="docs/capturas/movil-inicio.png" alt="Inicio en un teléfono" width="300">
   &nbsp;&nbsp;
-  <img src="docs/capturas/movil-patron.png" alt="Página del patrón Builder en un teléfono" width="300">
+  <img src="docs/capturas/movil-patron.png" alt="Lección del patrón Builder en un teléfono" width="300">
 </p>
 
-Las capturas se generan con Playwright a partir del build (`npm run build && npm run preview`).
+Las capturas se toman con Playwright sobre el sitio en local.
 
 ## Contenido
 
-| Página | Ruta | Qué incluye |
+| Tema | Ruta | Qué incluye |
 | :-- | :-- | :-- |
-| Inicio | `/` | Ruta de aprendizaje, resúmenes y catálogo de patrones con filtro |
-| Fundamentos de POO | `/fundamentos/poo` | Los 4 pilares y las 4 relaciones entre clases |
-| Principios de diseño | `/principios/diseno` | Encapsula lo que varía, interfaces, composición, acoplamiento débil, menor conocimiento |
-| Principios SOLID | `/principios/solid` | SRP, OCP, LSP, ISP y DIP con diagrama y código antes y después |
-| 23 patrones | `/patrones/[categoria]/[slug]` | Caso real, problema, solución, diagrama, código, cuándo usarlo y el código en 8 lenguajes |
-| Patrones que se confunden | `/comparaciones` | Pares de patrones parecidos: tabla de diferencias y el mismo caso resuelto con cada uno |
+| Inicio | `/` | De qué trata la web, los cuatro temas y los accesos de "Para el camino" |
+| POO | `/poo` | Antes de empezar (clases, objetos e interfaces; cómo leer un diagrama de clases), los 4 pilares y las 4 relaciones entre clases: `/poo/bases/[id]`, `/poo/pilares/[id]`, `/poo/relaciones/[id]` |
+| Principios | `/principios` | 5 principios de diseño y los 5 de SOLID, con diagrama y código antes y después: `/principios/diseno/[id]`, `/principios/solid/[id]` |
+| 23 patrones | `/patrones` | Creacionales, estructurales y de comportamiento (`/patrones/[categoria]/[slug]`) y 6 lecciones de patrones que se confunden (`/patrones/confusiones/[id]`) |
+| Ejemplos | `/ejemplos` | Cada patrón escrito de forma idiomática en 8 lenguajes (`/ejemplos/[categoria]/[slug]`), con un selector que recuerda el lenguaje elegido |
 | Antipatrones | `/antipatrones` | Code smells, por qué duelen y qué principio o patrón los corrige |
-| Ejercicios | `/ejercicios` y `/ejercicios/[seccion]` | Exámenes de POO, SOLID y patrones con preguntas al azar y corrección inmediata |
-| Código por lenguaje | `/lenguajes/[lenguaje]` | Los 23 patrones de forma idiomática en cada lenguaje |
+| Exámenes finales | `/ejercicios` y `/ejercicios/[seccion]` | Exámenes de POO, principios de diseño, SOLID y patrones con preguntas al azar y corrección inmediata |
+| Mi progreso | `/progreso` | Lecciones estudiadas por tema y sección, y el mejor resultado de cada examen |
 
-El buscador global se abre con **Ctrl+K** (o ⌘K) y busca patrones (también por el problema que resuelven), principios, pilares, comparaciones, antipatrones, ejercicios y lenguajes.
+El temario de cada botón (secciones, lecciones y su orden) está en `src/data/temario.ts`. Las rutas de la versión anterior (`/fundamentos/poo`, `/principios/diseno`, `/principios/solid`, `/comparaciones`, `/lenguajes/[lenguaje]`) se redirigen en `public/_redirects`, y su `#ancla` abre la lección correspondiente.
+
+El buscador global se abre con **Ctrl+K** (o ⌘K) y busca lecciones, patrones (también por el problema que resuelven), principios, comparaciones, antipatrones, exámenes y ejemplos.
 
 ## Ejercicios
 
-Los bancos de preguntas están en `src/contenido/ejercicios/`: 80 de POO (10 por pilar o relación), 100 de SOLID (20 por principio) y 230 de patrones (10 por patrón). Cada fila es `[pregunta, correcta, [3 incorrectas], explicación, código opcional]`.
+Los bancos de preguntas están en `src/contenido/ejercicios/`: 100 de POO (10 por lección), 50 de principios de diseño, 100 de SOLID (20 por principio), 230 de patrones (10 por patrón) y 30 de patrones que se confunden (5 por comparación). Cada fila es `[pregunta, correcta, [3 incorrectas], explicación, código opcional]`.
 
-- Por intento salen 10 de POO (todos los temas), 10 de SOLID (2 por principio) y 15 de patrones (5 por categoría). Las cuotas están en `src/contenido/ejercicios/index.ts`.
+- Cada lección muestra 5 preguntas al azar de su tema en el cuadro "Ponte a prueba".
+- En los exámenes salen 10 de POO, 10 de principios de diseño (2 por principio), 10 de SOLID (2 por principio) y 15 de patrones (5 por categoría). Las preguntas de las comparaciones solo aparecen en sus lecciones. Las cuotas están en `src/contenido/ejercicios/index.ts`.
 - El navegador mezcla las alternativas, recuerda las preguntas de los dos últimos intentos para no repetirlas y guarda el mejor resultado (`localStorage`).
-- Cada página de patrón muestra dos preguntas al azar de su banco ("Pon a prueba lo que leíste").
 - Al compilar se comprueba que no haya ids repetidos, alternativas duplicadas ni temas sin preguntas.
 - Para que la respuesta correcta no se delate por su largo, conviene que no sea siempre la alternativa más larga.
 
 ## Progreso
 
-Las páginas de POO, diseño, SOLID y cada patrón tienen un botón "Marcar como estudiado". El progreso se guarda en el navegador (`src/lib/progreso.ts`) y se ve en el catálogo (contador, barra y tarjetas marcadas) y en la ruta de aprendizaje.
+Cada lección tiene un botón "Marcar como estudiado". El progreso se guarda en el navegador (`src/lib/progreso.ts`) y se ve en el menú lateral (✓ en cada lección y contador por sección), en las portadas y en `/progreso`.
 
 ## Estructura
 
@@ -97,25 +96,27 @@ Las páginas de POO, diseño, SOLID y cada patrón tienen un botón "Marcar como
 ├── docs/capturas/           # Capturas de este README
 ├── public/
 │   ├── diagrams/            # Diagramas HTML de Archify
+│   ├── _redirects           # Rutas de la versión anterior → rutas nuevas (Cloudflare Pages)
 │   └── og.png               # Imagen para compartir (npm run generar:og)
 ├── scripts/
 │   ├── ajuste-diagramas.html     # Estilo que se aplica a los diagramas generados
 │   ├── check-diagrams.mjs        # Los diagramas no salen cortados
-│   ├── generar-diagramas.mjs     # Define y genera los 30 diagramas
+│   ├── generar-diagramas.mjs     # Define y genera los diagramas
 │   ├── generar-og.mjs            # Genera public/og.png
 │   ├── medir-diagramas.mjs       # Mide el alto de cada diagrama
 │   └── verificar-codigo.mjs      # Compila y ejecuta los ejemplos
 └── src/
     ├── codigo/<lenguaje>/   # Los 23 ejemplos por lenguaje
-    ├── components/          # Navbar, Footer, Buscador, BloqueCodigo, Logo, EjerciciosPatron, MarcarEstudiado
-    │   └── inicio/          # Secciones de la página de inicio
-    ├── contenido/           # Textos de cada página, de la interfaz (ui.ts) y bancos de ejercicios
-    ├── data/                # Patrones, catálogo, lenguajes y medidas de los diagramas
-    ├── layouts/             # Layout con SEO (canonical, Open Graph)
+    ├── components/          # Buscador, BloqueCodigo, DiagramaArchify, Logo, MarcarEstudiado
+    │   └── curso/           # Menú lateral, portadas, lecciones, cuadro de ejercicios, fondo de objetos
+    ├── contenido/           # Textos de cada lección, de la interfaz (ui.ts) y bancos de ejercicios
+    ├── data/                # Temario, patrones, catálogo, lenguajes y medidas de los diagramas
+    ├── layouts/             # Layout con SEO y Curso (menú lateral + botones)
     ├── lib/                 # Resaltado de código, íconos, motor de ejercicios y progreso
     ├── pages/
+    │   ├── poo/ principios/ patrones/ ejemplos/ ejercicios/
+    │   ├── antipatrones.astro, progreso.astro, 404.astro
     │   ├── buscar.json.ts   # Índice del buscador
-    │   ├── 404.astro
     │   └── robots.txt.ts
     └── styles/
 ```
@@ -133,6 +134,7 @@ Las páginas de POO, diseño, SOLID y cada patrón tienen un botón "Marcar como
 | `npm run generar:diagramas` | Regenera los diagramas con Archify (ver [Diagramas](#diagramas)) |
 | `npm run medir:diagramas` | Mide el alto de cada diagrama a distintos anchos (`src/data/alturas-diagramas.json`) |
 | `npm run generar:og` | Regenera `public/og.png` con Playwright |
+| `npm run descargar:fuentes` | Baja las fuentes y los íconos a `public/fuentes/` (necesario al usar un ícono nuevo) |
 
 ## SEO y dominio
 
@@ -149,7 +151,7 @@ SITE_URL=https://tu-dominio.com npm run build
 Se definen en `scripts/generar-diagramas.mjs` y se generan con la skill [Archify](https://github.com/tt-a1i/archify), que debe estar instalada en `.claude/skills/archify` (no se versiona):
 
 ```sh
-npm run generar:diagramas                  # los 30
+npm run generar:diagramas                  # todos
 npm run generar:diagramas -- solid-srp     # solo algunos
 ```
 
@@ -159,7 +161,12 @@ Después de regenerar un diagrama hay que ejecutar `npm run medir:diagramas`. Lo
 
 ## Rendimiento
 
-- Los íconos de Material Symbols se piden a Google Fonts solo con los nombres que usa la web (`src/lib/iconos.ts` los extrae del código al compilar), unos 12 KB en lugar de más de 1 MB.
+Lighthouse (móvil): rendimiento 92-99 y 100 en accesibilidad, buenas prácticas y SEO; en escritorio, 100 en todo.
+
+- Las fuentes se sirven desde la propia web (`public/fuentes/`), sin peticiones a Google que bloqueen el primer dibujo. Las que se ven al abrir la página se precargan, y mientras llegan se usan fuentes de reemplazo con medidas ajustadas para que el texto no salte (`src/styles/fuentes.css`).
+- La fuente de íconos de Material Symbols solo trae los que usa la web (unos 7 KB en lugar de más de 1 MB). Si el código usa un ícono nuevo, el build se detiene (`src/lib/iconos.ts`) hasta ejecutar `npm run descargar:fuentes`, que vuelve a bajar todas las fuentes.
+- El CSS va dentro de cada página (`build.inlineStylesheets`), así no hay hojas de estilos que esperar.
+- Los diagramas se cargan al acercarse a ellos y después de que la persona empieza a usar la página (o a los 6 s), para no competir con el texto.
 - El gris de los comentarios del tema de código se aclara (`src/lib/codigo.ts`) para cumplir el contraste mínimo.
 
 ## Verificación del código

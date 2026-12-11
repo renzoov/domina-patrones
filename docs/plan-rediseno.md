@@ -57,7 +57,7 @@ Cada fase termina con la web compilando y con un commit en la rama. A partir de 
 | **4. Ejemplos** | Portada `/ejemplos` con preferencia de lenguaje y las 23 páginas `/ejemplos/<categoría>/<patrón>` con selector (se recuerda en el navegador y acepta `?lenguaje=`); las lecciones de patrones enlazan ahí | Hecha (falta tu revisión) |
 | **5. Para el camino y portada** | Portada `/` nueva, portadas `/principios` y `/ejemplos`, fondo de objetos (`FondoObjetos`); Antipatrones, Exámenes finales (con un 4.º examen de principios de diseño) y la página nueva `/progreso` en el layout del curso; buscador apuntando a las rutas nuevas; 404 nueva | Hecha (falta tu revisión) |
 | **6. Contenido nuevo** | 30 ejercicios de "Patrones que se confunden" (5 por comparación, en el cuadro de cada lección; fuera de los exámenes); sección POO "Antes de empezar" con las lecciones `/poo/bases/clases-objetos` y `/poo/bases/diagramas-uml`, cada una con diagrama y 10 ejercicios (incluidos en el examen de POO) | Hecha (falta tu revisión) |
-| **7. Cierre** | Redirecciones, sitemap, Lighthouse, capturas del README, borrar las páginas viejas y fusionar en `main` | Pendiente |
+| **7. Cierre** | Hecho: `public/_redirects` (las #anclas viejas abren su lección), páginas y componentes viejos borrados, sitemap sin `/progreso`, revisión en móvil sin desbordes, Lighthouse (fuentes propias, CSS en la página y diagramas diferidos: móvil 92-99 en rendimiento, escritorio 100; accesibilidad, buenas prácticas y SEO 100), revisión en laptops de 1280 a 1536 px, README y capturas nuevas, `check:diagrams` sobre las lecciones nuevas. Falta: fusionar en `main` | En curso |
 
 ## Pendientes fuera del rediseño
 

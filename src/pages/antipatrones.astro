@@ -95,7 +95,7 @@ const antipatrones = await Promise.all(
   .pagina { display: flex; flex-direction: column; gap: 48px; max-width: calc(1300px + 2 * clamp(16px, 3vw, 40px)); padding: 26px clamp(16px, 3vw, 40px) 72px; }
   .cabeza { position: relative; display: flex; flex-direction: column; gap: 14px; }
   .cabeza::before {
-    content: ''; position: absolute; inset: -40px -40px auto -20px; height: 340px; z-index: -1; pointer-events: none;
+    content: ''; position: absolute; inset: -40px 0 auto -20px; height: 340px; z-index: -1; pointer-events: none;
     background: radial-gradient(closest-side, rgb(252 211 77 / .12), transparent);
   }
   .etiqueta {

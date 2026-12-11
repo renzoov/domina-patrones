@@ -10,7 +10,7 @@ const total = BOTONES.reduce((n, b) => n + b.secciones.reduce((m, s) => m + s.le
 const ids = BOTONES.flatMap((b) => b.secciones.flatMap((s) => s.lecciones.map((l) => l.progreso)));
 ---
 
-<Curso title="Mi progreso · domina.patrones" description="Las lecciones que marcaste como estudiadas y tus mejores resultados en los exámenes." boton="poo" inicio intensidad={0.1}>
+<Curso title="Mi progreso · domina.patrones" description="Las lecciones que marcaste como estudiadas y tus mejores resultados en los exámenes." boton="poo" inicio intensidad={0.1} noIndex>
   <div class="pagina" data-progreso-pagina data-ids={JSON.stringify(ids)}>
     <header class="cabeza">
       <nav class="flex items-center gap-2 font-telemetry text-xs text-on-surface-variant" aria-label={ui.ruta}>
@@ -94,7 +94,7 @@ const ids = BOTONES.flatMap((b) => b.secciones.flatMap((s) => s.lecciones.map((l
   .pagina { display: flex; flex-direction: column; gap: 40px; max-width: calc(1300px + 2 * clamp(16px, 3vw, 40px)); padding: 26px clamp(16px, 3vw, 40px) 72px; }
   .cabeza { position: relative; display: flex; flex-direction: column; gap: 14px; }
   .cabeza::before {
-    content: ''; position: absolute; inset: -40px -40px auto -20px; height: 340px; z-index: -1; pointer-events: none;
+    content: ''; position: absolute; inset: -40px 0 auto -20px; height: 340px; z-index: -1; pointer-events: none;
     background: radial-gradient(closest-side, rgb(0 254 102 / .1), transparent);
   }
   .etiqueta {

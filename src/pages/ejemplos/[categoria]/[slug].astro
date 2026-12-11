@@ -44,8 +44,7 @@ const versiones = LENGUAJES.map((l) => ({ lenguaje: l, archivo: nombreArchivo(l,
 
       <p class="problema">“{p.problema}”</p>
       <a href={rutaPatron(p.slug)} class="ver-leccion">
-        <span class="material-symbols-outlined text-[18px]">school</span>¿Cómo funciona {p.name}? Ver la lección con el caso, el diagrama y los ejercicios
-        <span aria-hidden="true">→</span>
+        <span class="material-symbols-outlined text-[18px]">school</span><span>¿Cómo funciona {p.name}? Ver la lección con el caso, el diagrama y los ejercicios <span aria-hidden="true">→</span></span>
       </a>
     </header>
 
@@ -89,7 +88,7 @@ const versiones = LENGUAJES.map((l) => ({ lenguaje: l, archivo: nombreArchivo(l,
     background: rgb(252 211 77 / .07); border: 1px solid rgb(252 211 77 / .3); box-shadow: 0 0 24px -14px rgb(252 211 77 / .6);
   }
   .ver-leccion {
-    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; width: fit-content;
+    display: inline-flex; align-items: flex-start; gap: 8px; width: fit-content;
     font: 600 14px var(--font-body); color: var(--color-primary-container);
   }
   .ver-leccion:hover { color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; }

@@ -96,12 +96,15 @@ const TEMAS: Record<string, { etiqueta: string; texto: string; cuenta: string; a
     padding: 48px clamp(16px, 3vw, 40px) 72px;
   }
   @media (min-width: 1200px) { .inicio { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 64px; align-items: start; } }
+  /* Laptops (1200–1599 px): la columna es más angosta, así que el título baja de tamaño */
+  @media (min-width: 1200px) and (max-width: 1599px) { h1 { font-size: clamp(38px, 3.6vw, 56px); } .inicio { gap: 48px; } }
 
   .etiqueta { margin: 0; font: 700 12px var(--font-badge); letter-spacing: .2em; text-transform: uppercase; color: var(--color-primary-container); }
 
   .presentacion { display: flex; flex-direction: column; gap: 24px; }
-  @media (min-width: 1200px) { .presentacion { position: sticky; top: 110px; } }
-  h1 { margin: 0; font: 700 clamp(40px, 5vw, 64px)/1.08 var(--font-headline); color: var(--color-primary); letter-spacing: -.01em; }
+  /* Fija la presentación al bajar solo si cabe entera en la pantalla (no en laptops de poca altura) */
+  @media (min-width: 1200px) and (min-height: 940px) { .presentacion { position: sticky; top: 110px; } }
+  h1 { margin: 0; font: 700 clamp(40px, 5vw, 64px)/1.08 var(--font-headline); text-wrap: balance; color: var(--color-primary); letter-spacing: -.01em; }
   .texto { margin: 0; max-width: 56ch; font-size: 18px; line-height: 1.7; color: rgb(226 232 240); }
   .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
   .accion-principal, .accion-secundaria {

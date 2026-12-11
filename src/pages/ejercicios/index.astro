@@ -51,7 +51,7 @@ const total = SECCIONES.reduce((n, s) => n + s.preguntas.length, 0);
   .pagina { display: flex; flex-direction: column; gap: 40px; max-width: calc(1300px + 2 * clamp(16px, 3vw, 40px)); padding: 26px clamp(16px, 3vw, 40px) 72px; }
   .cabeza { position: relative; display: flex; flex-direction: column; gap: 14px; }
   .cabeza::before {
-    content: ''; position: absolute; inset: -40px -40px auto -20px; height: 340px; z-index: -1; pointer-events: none;
+    content: ''; position: absolute; inset: -40px 0 auto -20px; height: 340px; z-index: -1; pointer-events: none;
     background: radial-gradient(closest-side, rgb(0 240 255 / .12), transparent);
   }
   .etiqueta {
