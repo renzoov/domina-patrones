@@ -3,6 +3,7 @@
 // y debajo el aviso para reportar un error de la lección en GitHub.
 import { vecinas, type IdBoton } from '../../data/temario';
 import { reportarLeccion } from '../../data/sitio';
+import MarcarEstudiado from '../MarcarEstudiado.astro';
 
 interface Props {
   boton: IdBoton;
@@ -17,6 +18,14 @@ const urlReporte = reportarLeccion(aqui, actual.titulo);
 ---
 
 <div class="flex flex-col">
+<section class="cierre" aria-label="Terminar la lección">
+  <div>
+    <p class="cierre-titulo">¿Terminaste la lección?</p>
+    <p class="cierre-texto">Márcala como estudiada: aparece con ✓ en el menú y suma a tu avance. Se guarda solo en este navegador.</p>
+  </div>
+  <MarcarEstudiado id={actual.progreso} grande />
+</section>
+
 
 <nav class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 border-t border-surface-container-high" aria-label="Otras lecciones">
   {anterior ? (
@@ -39,6 +48,13 @@ const urlReporte = reportarLeccion(aqui, actual.titulo);
 </div>
 
 <style>
+  .cierre {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-bottom: 28px; padding: 22px 24px; border-radius: 14px;
+    background: color-mix(in srgb, var(--color-secondary-container) 6%, var(--color-surface-container-low));
+    border: 1px solid color-mix(in srgb, var(--color-secondary-container) 30%, transparent);
+  }
+  .cierre-titulo { margin: 0; font: 700 20px var(--font-headline); color: var(--color-primary); }
+  .cierre-texto { margin: 4px 0 0; max-width: 46ch; font-size: 14px; line-height: 1.5; color: var(--color-on-surface-variant); }
   .reporte { margin: 28px 0 0; padding-top: 16px; border-top: 1px dashed var(--color-surface-container-highest); font-size: 13.5px; color: var(--color-on-surface-variant); }
   .reporte a { color: var(--color-primary); font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-outline); text-underline-offset: 3px; }
   .reporte a:hover, .reporte a:focus-visible { color: var(--color-primary-container); text-decoration-color: var(--color-primary-container); }

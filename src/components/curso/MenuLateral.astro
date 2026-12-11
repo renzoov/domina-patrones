@@ -40,7 +40,7 @@ const actual = b.secciones.find((s) => s.lecciones.some((l) => l.href === aqui))
           <summary>
             <span class="num" aria-hidden="true">{s.n}</span>
             <span class="nombre"><span class="sr-only">Sección {s.n}: </span>{s.titulo}</span>
-            <span class="cuenta" title={`0 de ${s.lecciones.length} lecciones estudiadas`} data-de={s.lecciones.length}><span data-cuenta-seccion>0</span>/{s.lecciones.length}</span>
+            <span class="cuenta" title={`${s.lecciones.length} lecciones`}>{s.lecciones.length}/{s.lecciones.length}</span>
             <svg class="flecha" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
           </summary>
           <ol class="lecciones">
@@ -62,8 +62,10 @@ const actual = b.secciones.find((s) => s.lecciones.some((l) => l.href === aqui))
 <script>
   import { EVENTO_PROGRESO, leerProgreso } from '../../lib/progreso';
 
-  // Marca las lecciones estudiadas y actualiza los contadores de cada sección y del botón
-  function pintar() {
+  // Marca las lecciones estudiadas con ✓ y actualiza el avance del botón.
+  // Al cambiar el progreso (no al cargar la página), la lección recién marcada se anima.
+  function pintar(evento?: Event) {
+    const animar = evento?.type === EVENTO_PROGRESO;
     const menu = document.querySelector<HTMLElement>('[data-menu-curso]');
     if (!menu) return;
     const hechas = leerProgreso();
@@ -72,14 +74,14 @@ const actual = b.secciones.find((s) => s.lecciones.some((l) => l.href === aqui))
       let n = 0;
       seccion.querySelectorAll<HTMLAnchorElement>('[data-progreso]').forEach((a) => {
         const hecha = hechas.has(a.dataset.progreso!);
+        if (animar && hecha && !a.classList.contains('hecha')) {
+          a.classList.remove('nueva');
+          void a.offsetWidth; // reinicia la animación si se vuelve a marcar
+          a.classList.add('nueva');
+        }
         a.classList.toggle('hecha', hecha);
         if (hecha) n++;
       });
-      // El contador es de lecciones estudiadas (marcadas), no de lecciones publicadas: se aclara al pasar el mouse
-      const cuenta = seccion.querySelector<HTMLElement>('.cuenta')!;
-      cuenta.querySelector('[data-cuenta-seccion]')!.textContent = String(n);
-      cuenta.title = `${n} de ${cuenta.dataset.de} lecciones estudiadas`;
-      cuenta.classList.toggle('con-avance', n > 0);
       total += n;
     });
     const maximo = Number(menu.querySelector<HTMLElement>('[data-total]')!.dataset.total);
@@ -127,8 +129,7 @@ const actual = b.secciones.find((s) => s.lecciones.some((l) => l.href === aqui))
     position: relative; z-index: 1; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
     font: 700 11px var(--font-telemetry); background: var(--color-surface-container-lowest); border: 2px solid var(--c); color: var(--c);
   }
-  .cuenta { font: 500 11px var(--font-telemetry); color: var(--color-outline); cursor: help; }
-  .cuenta.con-avance { color: var(--color-secondary-container); }
+  .cuenta { font: 500 11px var(--font-telemetry); color: var(--color-outline); }
   .flecha { width: 14px; height: 14px; fill: none; stroke: var(--color-outline); stroke-width: 2; transition: transform .2s; }
   details[open] .flecha { transform: rotate(180deg); }
 
@@ -138,7 +139,17 @@ const actual = b.secciones.find((s) => s.lecciones.some((l) => l.href === aqui))
     font-size: 14px; line-height: 1.4; color: var(--color-outline); transition: color .15s, background-color .15s;
   }
   .lecciones a:hover, .apoyo-enlaces a:hover { color: var(--color-primary); background: var(--color-surface-container-low); }
-  .lecciones a.hecha::after { content: '✓'; margin-left: auto; color: var(--color-secondary-container); font-size: 12px; }
+  /* Lección estudiada: texto claro y un check verde en un círculo */
+  .lecciones a.hecha { color: var(--color-on-surface-variant); }
+  .lecciones a.hecha::after {
+    content: '✓'; margin-left: auto; flex: none; width: 17px; height: 17px; display: grid; place-items: center; border-radius: 50%;
+    font-size: 11px; font-weight: 800; line-height: 1; color: var(--color-background); background: var(--color-secondary-container);
+  }
+  .lecciones a.nueva::after { animation: check-nuevo .5s cubic-bezier(.3, 1.6, .5, 1); }
+  .lecciones a.nueva { animation: brillo-nuevo 1.2s ease-out; }
+  @keyframes check-nuevo { from { transform: scale(0) rotate(-45deg); } to { transform: none; } }
+  @keyframes brillo-nuevo { from { background: color-mix(in srgb, var(--color-secondary-container) 30%, transparent); } }
+  @media (prefers-reduced-motion: reduce) { .lecciones a.nueva, .lecciones a.nueva::after { animation: none; } }
   .lecciones a[aria-current], .apoyo-enlaces a[aria-current] {
     color: var(--color-primary); background: color-mix(in srgb, var(--boton) 14%, transparent);
   }
