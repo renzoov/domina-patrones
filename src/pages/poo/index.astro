@@ -1,0 +1,15 @@
+---
+// Portada del botón "POO": los 4 pilares y las 4 relaciones entre clases.
+import Curso from '../../layouts/Curso.astro';
+import PortadaBoton from '../../components/curso/PortadaBoton.astro';
+import { ENCABEZADO as e, PILARES, RELACIONES } from '../../contenido/poo';
+
+const resumenes = new Map([
+  ...PILARES.map((p) => [`poo:${p.id}`, p.lema] as const),
+  ...RELACIONES.map((r) => [`poo:${r.id}`, r.subtitulo] as const),
+]);
+---
+
+<Curso title={`${e.titulo} · domina.patrones`} description={e.descripcion} boton="poo">
+  <PortadaBoton boton="poo" titulo={e.titulo} intro={e.intro} resumenes={resumenes} />
+</Curso>

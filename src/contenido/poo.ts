@@ -1,6 +1,6 @@
 // Contenido de la página "Fundamentos de POO": los 4 pilares y las 4 relaciones entre clases.
 
-interface Pilar {
+export interface Pilar {
   id: string;
   nombre: string;
   lema: string;
@@ -157,7 +157,7 @@ await cobrarPedido([
   },
 ];
 
-interface Relacion {
+export interface Relacion {
   id: string;
   nombre: string;
   subtitulo: string;

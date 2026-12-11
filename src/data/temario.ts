@@ -58,10 +58,10 @@ export const tituloComparacion = (patrones: string[]) => patrones.map(nombrePatr
 
 export const BOTONES: Boton[] = [
   {
-    id: 'poo', titulo: 'POO', color: COLOR.verde, href: '/fundamentos/poo', migrado: false,
+    id: 'poo', titulo: 'POO', color: COLOR.verde, href: '/poo', migrado: true,
     secciones: [
       { n: 1, slug: 'pilares', titulo: 'Los 4 pilares', color: COLOR.verde,
-        lecciones: PILARES.map((p) => ({ titulo: p.nombre, href: `/fundamentos/poo#${p.id}`, progreso: `poo:${p.id}` })) },
+        lecciones: PILARES.map((p) => ({ titulo: p.nombre, href: `/poo/pilares/${p.id}`, progreso: `poo:${p.id}` })) },
       { n: 2, slug: 'relaciones', titulo: 'Relaciones entre clases', color: COLOR.cian,
         lecciones: RELACIONES.map((r) => ({ titulo: r.nombre, href: `/fundamentos/poo#${r.id}`, progreso: `poo:${r.id}` })) },
     ],

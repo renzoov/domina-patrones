@@ -34,7 +34,7 @@ export interface Seccion {
 }
 
 const temasPoo: Tema[] = [
-  ...PILARES.map((p) => ({ id: p.id, nombre: p.nombre, href: `/fundamentos/poo#${p.id}` })),
+  ...PILARES.map((p) => ({ id: p.id, nombre: p.nombre, href: `/poo/pilares/${p.id}` })),
   ...RELACIONES.map((r) => ({ id: r.id, nombre: r.nombre, href: `/fundamentos/poo#${r.id}` })),
 ];
 const temasSolid: Tema[] = PRINCIPIOS_SOLID.map((p) => ({ id: p.id, nombre: `${p.letra} · ${p.nombre}`, href: `/principios/solid#${p.id}` }));
@@ -80,8 +80,14 @@ export const SECCIONES: Seccion[] = [
 ];
 
 /** Preguntas de un patrón (para el bloque de ejercicios de su página). */
-export const preguntasDePatron = (slug: string) =>
-  SECCIONES.find((s) => s.id === 'patrones')!.preguntas.filter((p) => p.tema === slug);
+export const preguntasDePatron = (slug: string) => preguntasDe('patrones', slug);
+
+/** Preguntas de un tema de una sección (para el cuadro de ejercicios de su lección). */
+export function preguntasDe(seccion: 'poo' | 'solid' | 'patrones', tema: string) {
+  const preguntas = SECCIONES.find((s) => s.id === seccion)!.preguntas.filter((p) => p.tema === tema);
+  if (!preguntas.length) throw new Error(`No hay preguntas de ${seccion} sobre ${tema}`);
+  return preguntas;
+}
 
 // Comprobaciones al compilar: un banco mal escrito detiene el build en lugar de llegar a la web
 for (const s of SECCIONES) {

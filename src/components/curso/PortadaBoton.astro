@@ -1,0 +1,66 @@
+---
+// Portada de un botón: título, introducción y sus secciones con una tarjeta por lección.
+import { boton as buscarBoton, type IdBoton } from '../../data/temario';
+
+interface Props {
+  boton: IdBoton;
+  titulo: string;
+  intro: string;
+  /** Texto corto de cada tarjeta, por id de progreso de la lección. */
+  resumenes?: Map<string, string>;
+}
+
+const { boton, titulo, intro, resumenes = new Map() } = Astro.props;
+const b = buscarBoton(boton);
+const total = b.secciones.reduce((n, s) => n + s.lecciones.length, 0);
+---
+
+<div class="portada" style={`--boton:${b.color}`}>
+  <header class="flex flex-col gap-3 max-w-4xl">
+    <p class="etiqueta">{b.titulo} · {total} lecciones</p>
+    <h1 class="font-headline text-4xl sm:text-5xl font-bold text-primary leading-tight">{titulo}</h1>
+    <p class="font-body text-lg text-slate-200 leading-relaxed">{intro}</p>
+  </header>
+
+  {b.secciones.map((s) => (
+    <section class="flex flex-col gap-4" style={`--c:${s.color}`}>
+      <h2 class="seccion-titulo"><span class="num">{s.n}</span>{s.titulo}<span class="font-telemetry text-xs text-on-surface-variant font-normal ml-1">{s.lecciones.length} lecciones</span></h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">
+        {s.lecciones.map((l) => (
+          <a href={l.href} class="carta" data-progreso={l.progreso}>
+            <span class="carta-nombre">{l.titulo}</span>
+            {resumenes.get(l.progreso) && <span class="carta-texto">{resumenes.get(l.progreso)}</span>}
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+</div>
+
+<script>
+  import { EVENTO_PROGRESO, leerProgreso } from '../../lib/progreso';
+  const pintar = () => {
+    const hechas = leerProgreso();
+    document.querySelectorAll<HTMLElement>('.carta[data-progreso]').forEach((c) => c.classList.toggle('hecha', hechas.has(c.dataset.progreso!)));
+  };
+  document.addEventListener('astro:page-load', pintar);
+  document.addEventListener(EVENTO_PROGRESO, pintar);
+</script>
+
+<style>
+  .portada { display: flex; flex-direction: column; gap: 44px; max-width: 1300px; padding: 30px clamp(16px, 3vw, 40px) 72px; }
+  .etiqueta { margin: 0; font: 700 11px var(--font-badge); letter-spacing: .18em; text-transform: uppercase; color: var(--boton); }
+  .seccion-titulo { display: flex; align-items: center; gap: 12px; margin: 0; font: 700 22px var(--font-headline); color: var(--color-primary); }
+  .num {
+    width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none;
+    font: 700 13px var(--font-telemetry); border: 2px solid var(--c); color: var(--c); background: var(--color-surface-container-lowest);
+  }
+  .carta {
+    position: relative; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 12px;
+    background: var(--color-surface-container-low); border: 1px solid var(--color-surface-container-high); transition: border-color .15s;
+  }
+  .carta:hover { border-color: color-mix(in srgb, var(--c) 55%, transparent); }
+  .carta-nombre { font: 700 15px var(--font-code); color: var(--color-primary); padding-right: 18px; }
+  .carta-texto { font-size: 13.5px; line-height: 1.5; color: var(--color-on-surface-variant); }
+  .carta.hecha::after { content: '✓'; position: absolute; top: 12px; right: 14px; color: var(--color-secondary-container); font-size: 13px; }
+</style>

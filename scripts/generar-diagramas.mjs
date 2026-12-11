@@ -1,4 +1,4 @@
-// Genera los 30 diagramas de clases de domina.patrones con Archify (interfaz en español)
+// Genera los diagramas de clases de domina.patrones con Archify (interfaz en español)
 // y los copia a public/diagrams con el estilo de ajuste al iframe (ajuste-diagramas.html).
 // Requiere la skill Archify en .claude/skills/archify (no se versiona).
 //
@@ -61,6 +61,40 @@ const DIAGRAMAS = [
   ], [
     R('gestor', 'almacenamiento', 'association', 'depende de'),
     R('slack', 'notificador', 'inheritance'),
+    R('tarjeta', 'medio', 'realization'),
+    R('saldo', 'medio', 'realization'),
+  ]),
+
+  // Un diagrama por pilar, con las clases del ejemplo de código de cada lección (src/contenido/poo.ts)
+  diagrama('poo-abstraccion', 'Abstracción', 'El gestor trabaja con la idea de "almacenamiento", no con un proveedor concreto', [
+    T('gestor', 'GestorComprobantes', 'class', 'Usa la abstracción', 0, 0, { attributes: [at('almacenamiento', 'Almacenamiento')], methods: [m('guardar', 'nombre, pdf', 'Promise<string>')] }),
+    T('almacenamiento', 'Almacenamiento', 'interface', 'Solo lo esencial', 0, 1, { methods: [abs('subir', 'nombre, contenido', 'Promise<string>'), abs('urlDe', 'id: string', 'string')] }),
+  ], [
+    R('gestor', 'almacenamiento', 'association', 'depende de'),
+  ]),
+
+  diagrama('poo-encapsulamiento', 'Encapsulamiento', 'El estado es privado: solo se cambia a través de los métodos públicos', [
+    T('cuenta', 'CuentaBancaria', 'class', 'Protege su saldo', 0, 0, {
+      attributes: [at('saldo', 'number'), at('movimientos', 'Movimiento[]')],
+      methods: [m('retirar', 'monto: number'), m('obtenerSaldo', '', 'number')],
+    }),
+    T('movimiento', 'Movimiento', 'record', 'Se registra en cada retiro', 0, 1, { attributes: [at('fecha', 'Date', 'public'), at('monto', 'number', 'public')] }),
+  ], [
+    R('cuenta', 'movimiento', 'composition', 'registra'),
+  ]),
+
+  diagrama('poo-herencia', 'Herencia', 'La subclase reutiliza el formato de la base y especializa el envío', [
+    T('notificador', 'Notificador', 'abstract', 'Clase base', 0, 0, { methods: [mp('formatear', 'titulo, cuerpo', 'string'), abs('enviar', 'destino, mensaje', 'Promise<void>')] }),
+    T('slack', 'NotificadorSlack', 'class', 'Especializa', 1, 0, { attributes: [at('webhookUrl', 'string')], methods: [m('enviar', 'canal, texto', 'Promise<void>')] }),
+  ], [
+    R('slack', 'notificador', 'inheritance'),
+  ]),
+
+  diagrama('poo-polimorfismo', 'Polimorfismo', 'El mismo mensaje, cobrar(), y cada medio de pago responde a su manera', [
+    T('medio', 'MedioDePago', 'interface', 'Un mensaje', 0, 0.5, { methods: [abs('cobrar', 'monto: number', 'Promise<void>')] }),
+    T('tarjeta', 'PagoTarjeta', 'class', 'Autoriza con la pasarela', 1, 0, { methods: [m('cobrar', 'monto: number', 'Promise<void>')] }),
+    T('saldo', 'PagoSaldo', 'class', 'Descuenta del saldo a favor', 1, 1, { methods: [m('cobrar', 'monto: number', 'Promise<void>')] }),
+  ], [
     R('tarjeta', 'medio', 'realization'),
     R('saldo', 'medio', 'realization'),
   ]),

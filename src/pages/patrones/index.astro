@@ -1,65 +1,22 @@
 ---
-// Portada del botón "23 patrones": sus secciones con las lecciones, para empezar por donde quieras.
+// Portada del botón "23 patrones": sus secciones con las lecciones.
 import Curso from '../../layouts/Curso.astro';
-import { boton } from '../../data/temario';
+import PortadaBoton from '../../components/curso/PortadaBoton.astro';
 import { PATRONES } from '../../data/catalogo';
+import { COMPARACIONES } from '../../contenido/comparaciones';
 
-const b = boton('patrones');
-// Frase del problema que resuelve cada patrón, para la tarjeta
-const problema = new Map(PATRONES.map((p) => [`patron:${p.slug}`, p.problema]));
-const total = b.secciones.reduce((n, s) => n + s.lecciones.length, 0);
+// Cada tarjeta muestra el problema que resuelve el patrón (o la idea que separa a los que se confunden)
+const resumenes = new Map([
+  ...PATRONES.map((p) => [`patron:${p.slug}`, `“${p.problema}”`] as const),
+  ...COMPARACIONES.map((c) => [`comparacion:${c.id}`, c.idea] as const),
+]);
 ---
 
 <Curso title="23 patrones de diseño · domina.patrones" description="Los 23 patrones de diseño clásicos, por categoría, con un caso real, diagrama, código y ejercicios en cada uno." boton="patrones">
-  <div class="portada">
-    <header class="flex flex-col gap-3 max-w-4xl">
-      <p class="font-badge text-[11px] uppercase tracking-[.18em] text-tertiary-fixed-dim font-bold">23 patrones · {total} lecciones</p>
-      <h1 class="font-headline text-4xl sm:text-5xl font-bold text-primary leading-tight">23 patrones de diseño</h1>
-      <p class="font-body text-lg text-slate-200 leading-relaxed">
-        Soluciones probadas a problemas que se repiten al diseñar software. Cada lección parte de un caso real, muestra el diagrama de clases
-        y el código antes y después, y termina con ejercicios. Están agrupados en tres familias y una sección final con los que más se confunden.
-      </p>
-    </header>
-
-    {b.secciones.map((s) => (
-      <section class="flex flex-col gap-4" style={`--c:${s.color}`}>
-        <h2 class="seccion-titulo"><span class="num">{s.n}</span>{s.titulo}<span class="font-telemetry text-xs text-on-surface-variant font-normal ml-1">{s.lecciones.length} lecciones</span></h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">
-          {s.lecciones.map((l) => (
-            <a href={l.href} class="carta" data-progreso={l.progreso}>
-              <span class="carta-nombre">{l.titulo}</span>
-              {problema.get(l.progreso) && <span class="carta-texto">“{problema.get(l.progreso)}”</span>}
-            </a>
-          ))}
-        </div>
-      </section>
-    ))}
-  </div>
+  <PortadaBoton
+    boton="patrones"
+    titulo="23 patrones de diseño"
+    intro="Soluciones probadas a problemas que se repiten al diseñar software. Cada lección parte de un caso real, muestra el diagrama de clases y el código antes y después, y termina con ejercicios. Están agrupados en tres familias y una sección final con los que más se confunden."
+    resumenes={resumenes}
+  />
 </Curso>
-
-<script>
-  import { EVENTO_PROGRESO, leerProgreso } from '../../lib/progreso';
-  const pintar = () => {
-    const hechas = leerProgreso();
-    document.querySelectorAll<HTMLElement>('.carta[data-progreso]').forEach((c) => c.classList.toggle('hecha', hechas.has(c.dataset.progreso!)));
-  };
-  document.addEventListener('astro:page-load', pintar);
-  document.addEventListener(EVENTO_PROGRESO, pintar);
-</script>
-
-<style>
-  .portada { display: flex; flex-direction: column; gap: 44px; max-width: 1300px; padding: 30px clamp(16px, 3vw, 40px) 72px; }
-  .seccion-titulo { display: flex; align-items: center; gap: 12px; margin: 0; font: 700 22px var(--font-headline); color: var(--color-primary); }
-  .num {
-    width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none;
-    font: 700 13px var(--font-telemetry); border: 2px solid var(--c); color: var(--c); background: var(--color-surface-container-lowest);
-  }
-  .carta {
-    position: relative; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 12px;
-    background: var(--color-surface-container-low); border: 1px solid var(--color-surface-container-high); transition: border-color .15s;
-  }
-  .carta:hover { border-color: color-mix(in srgb, var(--c) 55%, transparent); }
-  .carta-nombre { font: 700 15px var(--font-code); color: var(--color-primary); }
-  .carta-texto { font-size: 13.5px; line-height: 1.5; color: var(--color-on-surface-variant); }
-  .carta.hecha::after { content: '✓'; position: absolute; top: 12px; right: 14px; color: var(--color-secondary-container); font-size: 13px; }
-</style>
