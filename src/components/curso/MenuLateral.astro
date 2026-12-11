@@ -40,7 +40,7 @@ const actual = b.secciones.find((s) => s.lecciones.some((l) => l.href === aqui))
           <summary>
             <span class="num" aria-hidden="true">{s.n}</span>
             <span class="nombre"><span class="sr-only">Sección {s.n}: </span>{s.titulo}</span>
-            <span class="cuenta"><span data-cuenta-seccion>0</span>/{s.lecciones.length}</span>
+            <span class="cuenta" title={`0 de ${s.lecciones.length} lecciones estudiadas`} data-de={s.lecciones.length}><span data-cuenta-seccion>0</span>/{s.lecciones.length}</span>
             <svg class="flecha" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
           </summary>
           <ol class="lecciones">
@@ -75,7 +75,11 @@ const actual = b.secciones.find((s) => s.lecciones.some((l) => l.href === aqui))
         a.classList.toggle('hecha', hecha);
         if (hecha) n++;
       });
-      seccion.querySelector('[data-cuenta-seccion]')!.textContent = String(n);
+      // El contador es de lecciones estudiadas (marcadas), no de lecciones publicadas: se aclara al pasar el mouse
+      const cuenta = seccion.querySelector<HTMLElement>('.cuenta')!;
+      cuenta.querySelector('[data-cuenta-seccion]')!.textContent = String(n);
+      cuenta.title = `${n} de ${cuenta.dataset.de} lecciones estudiadas`;
+      cuenta.classList.toggle('con-avance', n > 0);
       total += n;
     });
     const maximo = Number(menu.querySelector<HTMLElement>('[data-total]')!.dataset.total);
@@ -123,7 +127,8 @@ const actual = b.secciones.find((s) => s.lecciones.some((l) => l.href === aqui))
     position: relative; z-index: 1; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
     font: 700 11px var(--font-telemetry); background: var(--color-surface-container-lowest); border: 2px solid var(--c); color: var(--c);
   }
-  .cuenta { font: 500 11px var(--font-telemetry); color: var(--color-outline); }
+  .cuenta { font: 500 11px var(--font-telemetry); color: var(--color-outline); cursor: help; }
+  .cuenta.con-avance { color: var(--color-secondary-container); }
   .flecha { width: 14px; height: 14px; fill: none; stroke: var(--color-outline); stroke-width: 2; transition: transform .2s; }
   details[open] .flecha { transform: rotate(180deg); }
 
