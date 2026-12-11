@@ -1,19 +1,14 @@
 // Genera public/og.png (1200×630), la imagen que se ve al compartir un enlace de la web.
 // Uso: npm run generar:og   (requiere Playwright con Chromium instalado)
 import { chromium } from 'playwright';
+import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-const logo = `<svg width="148" height="148" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect x="1.5" y="1.5" width="61" height="61" rx="15" fill="#0b0e15" stroke="#00f0ff" stroke-opacity="0.35" stroke-width="2"/>
-  <path d="M32 22 L18 41 M32 22 L46 41" stroke="#849495" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M24 33 H40" stroke="#849495" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 4.2"/>
-  <rect x="24" y="11" width="16" height="12" rx="3" fill="#00f0ff"/><rect x="24" y="15.5" width="16" height="1.6" fill="#0b0e15" fill-opacity="0.55"/>
-  <rect x="9" y="40" width="16" height="12" rx="3" fill="#00fe66"/><rect x="9" y="44.5" width="16" height="1.6" fill="#0b0e15" fill-opacity="0.55"/>
-  <rect x="39" y="40" width="16" height="12" rx="3" fill="#ecb2ff"/><rect x="39" y="44.5" width="16" height="1.6" fill="#0b0e15" fill-opacity="0.55"/>
-</svg>`;
+// El logo se toma de public/favicon.svg, el mismo dibujo que usa la web.
+const logo = readFileSync(join(raiz, 'public/favicon.svg'), 'utf8').replace(' width="40" height="40"', ' width="148" height="148"');
 
 const html = `<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=block" rel="stylesheet">
