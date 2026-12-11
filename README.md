@@ -4,6 +4,63 @@ Web educativa en español para aprender diseño de software, desde los fundament
 
 Construida con [Astro](https://astro.build) y [Tailwind CSS](https://tailwindcss.com).
 
+![Página de inicio de Arquetipo: «Escribe código que se pueda cambiar sin miedo», con un ejemplo de código acoplado y desacoplado y la ruta de aprendizaje en 5 pasos](docs/capturas/inicio.png)
+
+## Inicio rápido
+
+```sh
+git clone https://github.com/renzoov/domina-patrones.git
+cd domina-patrones
+npm install
+npm run dev        # http://localhost:4321
+```
+
+Requiere Node 22 o superior.
+
+## Capturas
+
+### Catálogo de patrones
+
+Los 23 patrones se buscan por el problema que resuelven, se filtran por categoría y muestran el progreso de estudio.
+
+![Catálogo con los 23 patrones, filtros por categoría y barra de progreso](docs/capturas/catalogo.png)
+
+### Página de un patrón
+
+Cada patrón explica un caso real, el problema sin el patrón y cómo lo resuelve. Trae un diagrama de clases interactivo y el mismo caso implementado en 8 lenguajes.
+
+![Página del patrón Strategy: caso real, problema y solución](docs/capturas/patron.png)
+
+| Diagrama de clases interactivo | El mismo caso en tu lenguaje |
+| :-: | :-: |
+| ![Diagrama de clases del patrón Strategy hecho con Archify](docs/capturas/patron-diagrama.png) | ![Código de Strategy en TypeScript con selector de 8 lenguajes](docs/capturas/patron-lenguajes.png) |
+
+### Principios SOLID
+
+Cada principio explica qué dice, cómo reconocer que no se cumple, y trae un diagrama y el código antes y después de aplicarlo.
+
+![Principio de Responsabilidad Única con su diagrama de clases](docs/capturas/solid.png)
+
+### Patrones que se confunden
+
+![Comparación entre Strategy y State: el caso y la tabla de diferencias](docs/capturas/comparaciones.png)
+
+### Ejercicios y buscador
+
+| Exámenes con corrección inmediata | Buscador global (Ctrl+K) |
+| :-: | :-: |
+| ![Pregunta de ejercicios respondida, con la explicación y un enlace para repasar](docs/capturas/ejercicios.png) | ![Buscador abierto con resultados para «deshacer»](docs/capturas/buscador.png) |
+
+### En el móvil
+
+<p align="center">
+  <img src="docs/capturas/movil-inicio.png" alt="Inicio en un teléfono" width="300">
+  &nbsp;&nbsp;
+  <img src="docs/capturas/movil-patron.png" alt="Página del patrón Builder en un teléfono" width="300">
+</p>
+
+Las capturas se generan con Playwright a partir del build (`npm run build && npm run preview`).
+
 ## Contenido
 
 | Página | Ruta | Qué incluye |
@@ -37,11 +94,14 @@ Las páginas de POO, diseño, SOLID y cada patrón tienen un botón "Marcar como
 ## Estructura
 
 ```text
+├── docs/capturas/           # Capturas de este README
 ├── public/
 │   ├── diagrams/            # Diagramas HTML de Archify
 │   └── og.png               # Imagen para compartir (npm run generar:og)
 ├── scripts/
+│   ├── ajuste-diagramas.html     # Estilo que se aplica a los diagramas generados
 │   ├── check-diagrams.mjs        # Los diagramas no salen cortados
+│   ├── generar-diagramas.mjs     # Define y genera los 30 diagramas
 │   ├── generar-og.mjs            # Genera public/og.png
 │   ├── medir-diagramas.mjs       # Mide el alto de cada diagrama
 │   └── verificar-codigo.mjs      # Compila y ejecuta los ejemplos
@@ -70,6 +130,7 @@ Las páginas de POO, diseño, SOLID y cada patrón tienen un botón "Marcar como
 | `npm run preview` | Previsualiza el build localmente |
 | `npm run verificar:codigo` | Compila y ejecuta todos los ejemplos de código (`-- --salida` para ver lo que imprimen) |
 | `npm run check:diagrams` | Comprueba que los diagramas no salgan cortados ni hagan saltar la página (requiere el servidor levantado; `BASE_URL` para otro puerto) |
+| `npm run generar:diagramas` | Regenera los diagramas con Archify (ver [Diagramas](#diagramas)) |
 | `npm run medir:diagramas` | Mide el alto de cada diagrama a distintos anchos (`src/data/alturas-diagramas.json`) |
 | `npm run generar:og` | Regenera `public/og.png` con Playwright |
 
