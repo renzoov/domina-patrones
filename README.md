@@ -81,7 +81,7 @@ El buscador global se abre con **Ctrl+K** (o ⌘K) y busca lecciones, patrones (
 Los bancos de preguntas están en `src/contenido/ejercicios/`: 100 de POO (10 por lección), 50 de principios de diseño, 100 de SOLID (20 por principio), 230 de patrones (10 por patrón) y 30 de patrones que se confunden (5 por comparación). Cada fila es `[pregunta, correcta, [3 incorrectas], explicación, código opcional]`.
 
 - Cada lección muestra 5 preguntas al azar de su tema en el cuadro "Ponte a prueba".
-- En los exámenes salen 10 de POO, 10 de principios de diseño (2 por principio), 10 de SOLID (2 por principio) y 15 de patrones (5 por categoría). Las preguntas de las comparaciones solo aparecen en sus lecciones. Las cuotas están en `src/contenido/ejercicios/index.ts`.
+- En los exámenes salen 10 de POO, 10 de principios de diseño (2 por principio), 10 de SOLID (2 por principio) y 15 de patrones (4 por categoría y 3 de patrones que se confunden). Las cuotas están en `src/contenido/ejercicios/index.ts`.
 - El navegador mezcla las alternativas, recuerda las preguntas de los dos últimos intentos para no repetirlas y guarda el mejor resultado (`localStorage`).
 - Al compilar se comprueba que no haya ids repetidos, alternativas duplicadas ni temas sin preguntas.
 - Para que la respuesta correcta no se delate por su largo, conviene que no sea siempre la alternativa más larga.

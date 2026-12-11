@@ -14,6 +14,7 @@ import { BASES, PILARES, RELACIONES } from '../poo.ts';
 import { PRINCIPIOS_SOLID } from '../solid.ts';
 import { PRINCIPIOS_DISENO } from '../diseno.ts';
 import { CATEGORIAS, PATRONES, nombrePatron, rutaPatron } from '../../data/catalogo.ts';
+import { rutaComparacion, tituloComparacion } from '../../data/temario.ts';
 
 export type { Pregunta };
 
@@ -46,6 +47,7 @@ const temasPoo: Tema[] = [
 const temasDiseno: Tema[] = PRINCIPIOS_DISENO.map((p) => ({ id: p.id, nombre: p.nombre, href: `/principios/diseno/${p.id}` }));
 const temasSolid: Tema[] = PRINCIPIOS_SOLID.map((p) => ({ id: p.id, nombre: `${p.letra} · ${p.nombre}`, href: `/principios/solid/${p.id}` }));
 const temasPatrones: Tema[] = PATRONES.map((p) => ({ id: p.slug, nombre: nombrePatron(p.slug), href: rutaPatron(p.slug) }));
+const temasConfusiones: Tema[] = COMPARACIONES.map((c) => ({ id: c.id, nombre: tituloComparacion(c.patrones), href: rutaComparacion(c.id) }));
 
 export const SECCIONES: Seccion[] = [
   {
@@ -87,14 +89,17 @@ export const SECCIONES: Seccion[] = [
   {
     id: 'patrones',
     titulo: 'Patrones de diseño',
-    descripcion: '¿Qué patrón usarías? Casos reales, código y diferencias entre patrones parecidos. Cinco de cada categoría.',
+    descripcion: '¿Qué patrón usarías? Casos reales, código y patrones que se confunden: cuatro de cada categoría y tres de las comparaciones.',
     icono: 'category',
     tono: '#ecb2ff',
     boton: 'patrones',
     porIntento: 15,
-    temas: temasPatrones,
-    cuotas: CATEGORIAS.map((c) => ({ temas: PATRONES.filter((p) => p.category === c.id).map((p) => p.slug), cantidad: 5 })),
-    preguntas: [...PREGUNTAS_CREACIONALES, ...PREGUNTAS_ESTRUCTURALES, ...PREGUNTAS_COMPORTAMIENTO],
+    temas: [...temasPatrones, ...temasConfusiones],
+    cuotas: [
+      ...CATEGORIAS.map((c) => ({ temas: PATRONES.filter((p) => p.category === c.id).map((p) => p.slug), cantidad: 4 })),
+      { temas: temasConfusiones.map((t) => t.id), cantidad: 3 },
+    ],
+    preguntas: [...PREGUNTAS_CREACIONALES, ...PREGUNTAS_ESTRUCTURALES, ...PREGUNTAS_COMPORTAMIENTO, ...PREGUNTAS_CONFUSIONES],
   },
 ];
 
@@ -103,8 +108,8 @@ export const preguntasDePatron = (slug: string) => preguntasDe('patrones', slug)
 
 /** Preguntas de un tema de una sección (para el cuadro de ejercicios de su lección). */
 export function preguntasDe(seccion: Seccion['id'] | 'confusiones', tema: string) {
-  // Las comparaciones tienen su banco solo para sus lecciones: no forman parte de los exámenes finales
-  const fuente = seccion === 'confusiones' ? PREGUNTAS_CONFUSIONES : SECCIONES.find((s) => s.id === seccion)!.preguntas;
+  // Las comparaciones son parte del examen de patrones
+  const fuente = SECCIONES.find((s) => s.id === (seccion === 'confusiones' ? 'patrones' : seccion))!.preguntas;
   const preguntas = fuente.filter((p) => p.tema === tema);
   if (!preguntas.length) throw new Error(`No hay preguntas de ${seccion} sobre ${tema}`);
   return preguntas;
@@ -126,16 +131,4 @@ for (const s of SECCIONES) {
   }
   const total = s.cuotas.reduce((n, c) => n + c.cantidad, 0);
   if (total !== s.porIntento) throw new Error(`Las cuotas de ${s.id} no suman ${s.porIntento}`);
-}
-
-{
-  const ids = new Set<string>();
-  const temas = new Set(COMPARACIONES.map((c) => c.id));
-  for (const p of PREGUNTAS_CONFUSIONES) {
-    if (ids.has(p.id)) throw new Error(`Pregunta repetida: confusiones/${p.id}`);
-    ids.add(p.id);
-    if (!temas.has(p.tema)) throw new Error(`Comparación desconocida: ${p.tema}`);
-    if (new Set([p.correcta, ...p.incorrectas]).size !== 4) throw new Error(`Alternativas repetidas en confusiones/${p.id}`);
-  }
-  for (const t of temas) if (!PREGUNTAS_CONFUSIONES.some((p) => p.tema === t)) throw new Error(`Comparación sin preguntas: ${t}`);
 }
