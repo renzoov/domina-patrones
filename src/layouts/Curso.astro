@@ -116,7 +116,8 @@ const aqui = Astro.url.pathname.replace(/\/$/, '') || '/';
     padding: 26px clamp(16px, 3vw, 40px) 72px;
   }
   :global(.leccion-cabeza) { grid-column: 1 / -1; max-width: 1300px; }
-  :global(.leccion-franja) { grid-column: 1 / -1; max-width: 1300px; width: 100%; margin-top: 44px; }
+  :global(.leccion-franja) { grid-column: 1 / -1; max-width: 1300px; width: 100%; margin: 44px 0; }
+  /* El margen de abajo va en la franja y no en el texto: así el texto y el cuadro de ejercicios empiezan a la misma altura */
   :global(.leccion-texto) { grid-column: 1; min-width: 0; }
   :global(.leccion-practica) { grid-column: 2; align-self: stretch; min-width: 0; }
   :global(.leccion-practica > *) { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; scrollbar-width: thin; }
