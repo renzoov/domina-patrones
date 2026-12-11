@@ -54,9 +54,9 @@ Cada fase termina con la web compilando y con un commit en la rama. A partir de 
 | **1. 23 patrones** | Portada `/patrones`, las 23 lecciones y las 6 de "Patrones que se confunden" con el nuevo formato | Hecha (falta tu revisión) |
 | **2. POO** | Portada `/poo` y las 8 lecciones (4 pilares y 4 relaciones), cada una con su propio diagrama | Hecha |
 | **3. Principios** | Portada `/principios`, 5 lecciones de diseño y 5 de SOLID (componente `LeccionPrincipio`), cada una con su diagrama; 50 ejercicios nuevos de principios de diseño (aún fuera de los exámenes finales) | Hecha (falta tu revisión) |
-| **4. Ejemplos** | Portada `/ejemplos`, selector de lenguaje y las 23 páginas de código | Pendiente |
-| **5. Para el camino y portada** | Antipatrones, exámenes finales y "Mi progreso" en el nuevo layout; buscador y 404 actualizados. Ya hechos: portada `/` nueva, portadas `/principios` y `/ejemplos`, fondo de objetos (`FondoObjetos`) | En curso |
-| **6. Contenido nuevo** | ~30 ejercicios de "Patrones que se confunden"; opcional: lecciones "Cómo leer un diagrama de clases" y "Clases, objetos e interfaces" en POO | Por confirmar |
+| **4. Ejemplos** | Portada `/ejemplos` con preferencia de lenguaje y las 23 páginas `/ejemplos/<categoría>/<patrón>` con selector (se recuerda en el navegador y acepta `?lenguaje=`); las lecciones de patrones enlazan ahí | Hecha (falta tu revisión) |
+| **5. Para el camino y portada** | Portada `/` nueva, portadas `/principios` y `/ejemplos`, fondo de objetos (`FondoObjetos`); Antipatrones, Exámenes finales (con un 4.º examen de principios de diseño) y la página nueva `/progreso` en el layout del curso; buscador apuntando a las rutas nuevas; 404 nueva | Hecha (falta tu revisión) |
+| **6. Contenido nuevo** | 30 ejercicios de "Patrones que se confunden" (5 por comparación, en el cuadro de cada lección; fuera de los exámenes); sección POO "Antes de empezar" con las lecciones `/poo/bases/clases-objetos` y `/poo/bases/diagramas-uml`, cada una con diagrama y 10 ejercicios (incluidos en el examen de POO) | Hecha (falta tu revisión) |
 | **7. Cierre** | Redirecciones, sitemap, Lighthouse, capturas del README, borrar las páginas viejas y fusionar en `main` | Pendiente |
 
 ## Pendientes fuera del rediseño

@@ -55,7 +55,11 @@ const actual = b.secciones.find((s) => s.lecciones.some((l) => l.href === aqui))
 
   <p class="menu-titulo apoyo">Para el camino</p>
   <ul class="apoyo-enlaces">
-    {PARA_EL_CAMINO.map((e) => <li><a href={e.href} aria-current={e.href === aqui ? 'page' : undefined}>{e.titulo}</a></li>)}
+    {PARA_EL_CAMINO.map((e) => (
+      <li><a href={e.href} style={`--e:${e.color}`} aria-current={e.href === aqui ? 'page' : undefined}>
+        <span class="apoyo-icono material-symbols-outlined" aria-hidden="true">{e.icono}</span>{e.titulo}
+      </a></li>
+    ))}
   </ul>
 </aside>
 
@@ -153,7 +157,23 @@ const actual = b.secciones.find((s) => s.lecciones.some((l) => l.href === aqui))
   .lecciones a[aria-current], .apoyo-enlaces a[aria-current] {
     color: var(--color-primary); background: color-mix(in srgb, var(--boton) 14%, transparent);
   }
-  .apoyo-enlaces { list-style: none; margin: 8px 0 0; padding: 0; }
+  /* "Para el camino": cada enlace con su icono y su color, para que se note entre las lecciones */
+  .apoyo-enlaces { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .apoyo-enlaces a {
+    gap: 10px; padding: 7px 10px; font-weight: 600; color: var(--color-on-surface);
+    background: color-mix(in srgb, var(--e) 7%, transparent); border: 1px solid color-mix(in srgb, var(--e) 28%, transparent);
+    transition: color .15s, background-color .15s, border-color .15s, box-shadow .15s, translate .15s;
+  }
+  .apoyo-enlaces a:hover, .apoyo-enlaces a[aria-current] {
+    color: var(--e); background: color-mix(in srgb, var(--e) 14%, transparent);
+    border-color: color-mix(in srgb, var(--e) 55%, transparent); box-shadow: 0 0 16px -6px var(--e);
+  }
+  .apoyo-enlaces a:hover { translate: 3px 0; }
+  .apoyo-icono {
+    width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 7px; font-size: 17px; color: var(--e);
+    background: color-mix(in srgb, var(--e) 16%, transparent); box-shadow: 0 0 10px -4px var(--e);
+  }
+  @media (prefers-reduced-motion: reduce) { .apoyo-enlaces a { transition: none; } .apoyo-enlaces a:hover { translate: none; } }
 
   /* Tablet y teléfono: el menú es un panel que se abre con el botón "Temario" */
   @media (max-width: 960px) {

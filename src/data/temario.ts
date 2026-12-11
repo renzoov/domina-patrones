@@ -3,7 +3,7 @@
 //
 // Mientras dura el rediseño, las lecciones de los botones que aún no se pasaron al nuevo formato
 // apuntan a las páginas actuales (`migrado: false`).
-import { PILARES, RELACIONES } from '../contenido/poo';
+import { BASES, PILARES, RELACIONES } from '../contenido/poo';
 import { PRINCIPIOS_DISENO } from '../contenido/diseno';
 import { PRINCIPIOS_SOLID } from '../contenido/solid';
 import { COMPARACIONES } from '../contenido/comparaciones';
@@ -40,6 +40,10 @@ export interface Boton {
 export interface EnlaceApoyo {
   titulo: string;
   href: string;
+  /** Icono de Material Symbols, color y una frase corta (para el inicio). */
+  icono: string;
+  color: string;
+  texto: string;
 }
 
 // Colores de la web (src/styles/global.css)
@@ -54,15 +58,19 @@ const COLOR_CATEGORIA = { creacionales: COLOR.cian, estructurales: COLOR.lila, c
 const TITULO_CATEGORIA = { creacionales: 'Creacionales', estructurales: 'Estructurales', comportamiento: 'De comportamiento' };
 
 export const rutaComparacion = (id: string) => `/patrones/confusiones/${id}`;
+/** Página de Ejemplos de un patrón (el código en los 8 lenguajes). */
+export const rutaEjemplo = (slug: string) => `/ejemplos/${PATRONES.find((p) => p.slug === slug)!.category}/${slug}`;
 export const tituloComparacion = (patrones: string[]) => patrones.map(nombrePatron).join(' vs ');
 
 export const BOTONES: Boton[] = [
   {
     id: 'poo', titulo: 'POO', color: COLOR.verde, href: '/poo', migrado: true,
     secciones: [
-      { n: 1, slug: 'pilares', titulo: 'Los 4 pilares', color: COLOR.verde,
+      { n: 1, slug: 'bases', titulo: 'Antes de empezar', color: COLOR.ambar,
+        lecciones: BASES.map((b) => ({ titulo: b.nombre, href: `/poo/bases/${b.id}`, progreso: `poo:${b.id}` })) },
+      { n: 2, slug: 'pilares', titulo: 'Los 4 pilares', color: COLOR.verde,
         lecciones: PILARES.map((p) => ({ titulo: p.nombre, href: `/poo/pilares/${p.id}`, progreso: `poo:${p.id}` })) },
-      { n: 2, slug: 'relaciones', titulo: 'Relaciones entre clases', color: COLOR.cian,
+      { n: 3, slug: 'relaciones', titulo: 'Relaciones entre clases', color: COLOR.cian,
         lecciones: RELACIONES.map((r) => ({ titulo: r.nombre, href: `/poo/relaciones/${r.id}`, progreso: `poo:${r.id}` })) },
     ],
   },
@@ -87,17 +95,21 @@ export const BOTONES: Boton[] = [
     ],
   },
   {
-    id: 'ejemplos', titulo: 'Ejemplos', color: COLOR.ambar, href: '/ejemplos', migrado: false,
+    id: 'ejemplos', titulo: 'Ejemplos', color: COLOR.ambar, href: '/ejemplos', migrado: true,
     secciones: CATEGORIAS.map((c, i) => ({
       n: i + 1, slug: c.id, titulo: TITULO_CATEGORIA[c.id], color: COLOR_CATEGORIA[c.id],
-      lecciones: PATRONES.filter((p) => p.category === c.id).map((p) => ({ titulo: p.name, href: `/lenguajes/typescript#${p.slug}`, progreso: `ejemplo:${p.slug}` })),
+      lecciones: PATRONES.filter((p) => p.category === c.id).map((p) => ({ titulo: p.name, href: rutaEjemplo(p.slug), progreso: `ejemplo:${p.slug}` })),
     })),
   },
 ];
 
 export const PARA_EL_CAMINO: EnlaceApoyo[] = [
-  { titulo: 'Antipatrones', href: '/antipatrones' },
-  { titulo: 'Exámenes finales', href: '/ejercicios' },
+  { titulo: 'Antipatrones', href: '/antipatrones', icono: 'report', color: COLOR.ambar,
+    texto: 'Los errores de diseño más comunes, cómo reconocerlos y cómo corregirlos.' },
+  { titulo: 'Exámenes finales', href: '/ejercicios', icono: 'quiz', color: COLOR.cian,
+    texto: 'Cuatro exámenes con preguntas al azar para comprobar lo que aprendiste.' },
+  { titulo: 'Mi progreso', href: '/progreso', icono: 'insights', color: COLOR.verde,
+    texto: 'Cuánto llevas de cada tema y tus mejores resultados.' },
 ];
 
 export const boton = (id: IdBoton) => BOTONES.find((b) => b.id === id)!;

@@ -15,14 +15,16 @@ interface Props {
   inicio?: boolean;
   /** Opacidad del fondo de objetos: 0.07 en las lecciones, más en las portadas y el inicio. */
   intensidad?: number;
+  /** Pide a los buscadores que no indexen la página (por ejemplo, la 404). */
+  noIndex?: boolean;
 }
 
-const { title, description, boton, inicio = false, intensidad = inicio ? 0.14 : 0.07 } = Astro.props;
+const { title, description, boton, inicio = false, intensidad = inicio ? 0.14 : 0.07, noIndex = false } = Astro.props;
 const activo = inicio ? undefined : boton;
 const aqui = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 
-<Layout title={title} description={description}>
+<Layout title={title} description={description} noIndex={noIndex}>
   <FondoObjetos intensidad={intensidad} />
   <div class="curso" data-curso>
     <MenuLateral boton={boton} aqui={aqui} />
@@ -164,10 +166,17 @@ const aqui = Astro.url.pathname.replace(/\/$/, '') || '/';
     display: flex; align-items: center; gap: 10px; margin: 0;
     font: 700 22px/1.2 var(--font-headline); text-transform: uppercase; color: var(--color-primary);
   }
+  /* Tarjeta iluminada: fondo y borde con el color de su título (--c). Sin barra lateral. */
   :global(.tarjeta) {
+    --c: var(--color-primary-container);
     display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; border-radius: 14px;
-    background: color-mix(in srgb, var(--color-surface-container-lowest) 90%, transparent); border: 1px solid var(--color-surface-container-high);
+    background: color-mix(in srgb, var(--c) 7%, color-mix(in srgb, var(--color-surface-container-lowest) 92%, transparent));
+    border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+    box-shadow: 0 0 24px -14px color-mix(in srgb, var(--c) 60%, transparent);
   }
+  :global(.tarjeta:has(> :is(h2, h3).text-amber-300)) { --c: #fcd34d; }
+  :global(.tarjeta:has(> :is(h2, h3).text-secondary-container)) { --c: var(--color-secondary-container); }
+  :global(.tarjeta:has(> :is(h2, h3).text-tertiary-fixed-dim)) { --c: var(--color-tertiary-fixed-dim); }
   :global(.tarjeta > h2), :global(.tarjeta > h3) {
     display: flex; align-items: center; gap: 8px; margin: 0;
     font: 700 12px var(--font-badge); letter-spacing: .12em; text-transform: uppercase;

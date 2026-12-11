@@ -3,6 +3,7 @@
 import type { APIRoute } from 'astro';
 import { ui } from '../contenido/ui.ts';
 import { PATRONES, nombrePatron, rutaPatron } from '../data/catalogo.ts';
+import { rutaComparacion, rutaEjemplo } from '../data/temario.ts';
 import { LENGUAJES } from '../data/lenguajes.ts';
 import { PRINCIPIOS_SOLID, ENCABEZADO as SOLID } from '../contenido/solid.ts';
 import { PRINCIPIOS_DISENO, ENCABEZADO as DISENO } from '../contenido/diseno.ts';
@@ -33,13 +34,15 @@ const corto = (s: string, n = 140) => (s.length > n ? `${s.slice(0, n - 1).trimE
 function indice(): EntradaBusqueda[] {
   return [
     // Páginas
-    { t: POO.titulo, d: corto(POO.intro), k: ui.tipoPagina, i: 'account_tree', u: '/fundamentos/poo' },
+    { t: POO.titulo, d: corto(POO.intro), k: ui.tipoPagina, i: 'account_tree', u: '/poo' },
     { t: DISENO.titulo, d: corto(DISENO.intro), k: ui.tipoPagina, i: 'lightbulb', u: '/principios' },
     { t: SOLID.titulo, d: corto(SOLID.intro), k: ui.tipoPagina, i: 'memory', u: '/principios' },
-    { t: COMPARAR.titulo, d: corto(COMPARAR.intro), k: ui.tipoPagina, i: 'compare_arrows', u: '/comparaciones' },
+    { t: COMPARAR.titulo, d: corto(COMPARAR.intro), k: ui.tipoPagina, i: 'compare_arrows', u: '/patrones#confusiones' },
     { t: ANTI.titulo, d: corto(ANTI.intro), k: ui.tipoPagina, i: 'report', u: '/antipatrones' },
-    { t: EJERCICIOS.titulo, d: corto(EJERCICIOS.intro), k: ui.tipoPagina, i: 'quiz', u: '/ejercicios', x: 'examen práctica preguntas quiz test' },
-    ...SECCIONES.map((s) => ({ t: `Ejercicios de ${s.titulo}`, d: corto(s.descripcion), k: ui.tipoEjercicios, i: 'quiz', u: `/ejercicios/${s.id}`, x: 'examen práctica preguntas quiz test' })),
+    { t: 'Exámenes finales', d: corto(EJERCICIOS.intro), k: ui.tipoPagina, i: 'quiz', u: '/ejercicios', x: 'examen práctica preguntas quiz test ejercicios' },
+    { t: 'Mi progreso', d: 'Las lecciones que marcaste como estudiadas y tus mejores resultados en los exámenes.', k: ui.tipoPagina, i: 'insights', u: '/progreso', x: 'avance estudiadas lecciones' },
+    { t: 'Ejemplos en 8 lenguajes', d: 'Los 23 patrones escritos de forma idiomática en TypeScript, C#, Java, JavaScript, Python, Go, Rust y PHP.', k: ui.tipoPagina, i: 'code_blocks', u: '/ejemplos', x: 'código lenguajes' },
+    ...SECCIONES.map((s) => ({ t: `Examen de ${s.titulo}`, d: corto(s.descripcion), k: ui.tipoEjercicios, i: 'quiz', u: `/ejercicios/${s.id}`, x: 'examen práctica preguntas quiz test' })),
 
     // Patrones: se buscan por nombre, alias y, sobre todo, por el problema que resuelven
     ...PATRONES.map((p) => ({
@@ -57,7 +60,7 @@ function indice(): EntradaBusqueda[] {
       d: corto(sinHtml(p.explicacion)),
       k: ui.tipoPilar,
       i: 'account_tree',
-      u: `/fundamentos/poo#${p.id}`,
+      u: `/poo/pilares/${p.id}`,
       x: p.lema,
     })),
     ...RELACIONES.map((rel) => ({
@@ -65,7 +68,7 @@ function indice(): EntradaBusqueda[] {
       d: corto(rel.texto),
       k: ui.tipoPilar,
       i: 'hub',
-      u: '/fundamentos/poo',
+      u: `/poo/relaciones/${rel.id}`,
       x: rel.subtitulo,
     })),
 
@@ -93,7 +96,7 @@ function indice(): EntradaBusqueda[] {
       d: corto(c.idea),
       k: ui.tipoComparacion,
       i: 'compare_arrows',
-      u: `/comparaciones#${c.id}`,
+      u: rutaComparacion(c.id),
       x: c.caso,
     })),
     ...ANTIPATRONES.map((a) => ({
@@ -105,13 +108,23 @@ function indice(): EntradaBusqueda[] {
       x: `${a.alias} ${a.correccion}`,
     })),
 
+    // Ejemplos de código de cada patrón
+    ...PATRONES.map((p) => ({
+      t: `${p.name} en código`,
+      d: `El patrón ${p.name} en 8 lenguajes.`,
+      k: ui.tipoLenguaje,
+      i: 'code_blocks',
+      u: rutaEjemplo(p.slug),
+      x: `ejemplo código ${p.aka}`,
+    })),
+
     // Lenguajes
     ...LENGUAJES.map((l) => ({
       t: l.nombre,
       d: l.desc,
       k: ui.tipoLenguaje,
       i: 'code_blocks',
-      u: `/lenguajes/${l.id}`,
+      u: `/ejemplos?lenguaje=${l.id}`,
       x: l.rasgos.join(' '),
     })),
   ];

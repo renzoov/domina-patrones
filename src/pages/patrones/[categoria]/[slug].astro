@@ -13,7 +13,7 @@ import { COMPARACIONES } from '../../../contenido/comparaciones';
 import { preguntasDePatron } from '../../../contenido/ejercicios/index';
 import { prepararPreguntas } from '../../../lib/preparar-ejercicios';
 import { resaltar } from '../../../lib/codigo';
-import { rutaComparacion, tituloComparacion, ubicar, type Leccion } from '../../../data/temario';
+import { rutaComparacion, rutaEjemplo, tituloComparacion, ubicar, type Leccion } from '../../../data/temario';
 
 export function getStaticPaths() {
   return PATRONES.map((p) => ({ params: { categoria: p.category, slug: p.slug }, props: { pattern: p } }));
@@ -61,7 +61,7 @@ const confusiones: Leccion[] = COMPARACIONES.filter((c) => c.patrones.includes(p
       <MarcarEstudiado id={`patron:${pattern.slug}`} />
 
       <p class="font-body text-lg text-slate-200 leading-relaxed max-w-4xl">{pattern.purpose}</p>
-      <p class="px-4 py-3 rounded-lg bg-surface-container-low border-l-2 border-amber-400/60 font-body text-base text-amber-200/90 italic">“{pattern.problema}”</p>
+      <p class="px-4 py-3 rounded-xl bg-amber-400/7 border border-amber-400/30 shadow-[0_0_24px_-14px_rgba(252,211,77,.6)] font-body text-base text-amber-200/90 italic">“{pattern.problema}”</p>
 
       <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 mt-2">
         <section class="tarjeta">
@@ -102,7 +102,7 @@ const confusiones: Leccion[] = COMPARACIONES.filter((c) => c.patrones.includes(p
         <div class="flex flex-wrap items-center gap-2">
           <span class="font-badge text-[11px] uppercase tracking-wider text-amber-300 font-bold mr-1">Ver {pattern.name} en</span>
           {LENGUAJES.map((l) => (
-            <a href={`/lenguajes/${l.id}#${pattern.slug}`} class="px-3 py-1 rounded-full border border-surface-container-high bg-surface-container-low hover:border-amber-400/50 hover:text-amber-200 font-telemetry text-xs text-on-surface-variant transition-colors">{l.nombre}</a>
+            <a href={`${rutaEjemplo(pattern.slug)}?lenguaje=${l.id}`} class="px-3 py-1 rounded-full border border-surface-container-high bg-surface-container-low hover:border-amber-400/50 hover:text-amber-200 font-telemetry text-xs text-on-surface-variant transition-colors">{l.nombre}</a>
           ))}
         </div>
       </section>
@@ -125,7 +125,7 @@ const confusiones: Leccion[] = COMPARACIONES.filter((c) => c.patrones.includes(p
             <h3 class="text-secondary-container">Úsalo cuando</h3>
             <ul>{pattern.cuandoUsarlo.map((c) => <li><span class="text-secondary-container font-bold">✓</span><span>{c}</span></li>)}</ul>
           </div>
-          <div class="tarjeta border-amber-400/30!">
+          <div class="tarjeta">
             <h3 class="text-amber-300">{ui.cuandoNoUsarlo}</h3>
             <ul>{pattern.cuandoNoUsarlo.map((c) => <li><span class="text-amber-400 font-bold">✕</span><span>{c}</span></li>)}</ul>
           </div>

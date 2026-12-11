@@ -8,7 +8,9 @@ import { PREGUNTAS_CREACIONALES } from './creacionales.ts';
 import { PREGUNTAS_ESTRUCTURALES } from './estructurales.ts';
 import { PREGUNTAS_COMPORTAMIENTO } from './comportamiento.ts';
 import { PREGUNTAS_DISENO } from './diseno.ts';
-import { PILARES, RELACIONES } from '../poo.ts';
+import { PREGUNTAS_CONFUSIONES } from './confusiones.ts';
+import { COMPARACIONES } from '../comparaciones.ts';
+import { BASES, PILARES, RELACIONES } from '../poo.ts';
 import { PRINCIPIOS_SOLID } from '../solid.ts';
 import { PRINCIPIOS_DISENO } from '../diseno.ts';
 import { CATEGORIAS, PATRONES, nombrePatron, rutaPatron } from '../../data/catalogo.ts';
@@ -22,12 +24,13 @@ interface Tema {
 }
 
 export interface Seccion {
-  id: 'poo' | 'solid' | 'patrones';
+  id: 'poo' | 'diseno' | 'solid' | 'patrones';
   titulo: string;
   descripcion: string;
   icono: string;
-  color: string;
-  borde: string;
+  /** Color de la sección (CSS) y botón del curso al que pertenece (su menú lateral). */
+  tono: string;
+  boton: 'poo' | 'principios' | 'patrones';
   porIntento: number;
   temas: Tema[];
   /** Cuántas preguntas salen de cada grupo de temas en un intento. */
@@ -36,9 +39,11 @@ export interface Seccion {
 }
 
 const temasPoo: Tema[] = [
+  ...BASES.map((b) => ({ id: b.id, nombre: b.nombre, href: `/poo/bases/${b.id}` })),
   ...PILARES.map((p) => ({ id: p.id, nombre: p.nombre, href: `/poo/pilares/${p.id}` })),
   ...RELACIONES.map((r) => ({ id: r.id, nombre: r.nombre, href: `/poo/relaciones/${r.id}` })),
 ];
+const temasDiseno: Tema[] = PRINCIPIOS_DISENO.map((p) => ({ id: p.id, nombre: p.nombre, href: `/principios/diseno/${p.id}` }));
 const temasSolid: Tema[] = PRINCIPIOS_SOLID.map((p) => ({ id: p.id, nombre: `${p.letra} · ${p.nombre}`, href: `/principios/solid/${p.id}` }));
 const temasPatrones: Tema[] = PATRONES.map((p) => ({ id: p.slug, nombre: nombrePatron(p.slug), href: rutaPatron(p.slug) }));
 
@@ -46,22 +51,34 @@ export const SECCIONES: Seccion[] = [
   {
     id: 'poo',
     titulo: 'Fundamentos de POO',
-    descripcion: 'Los 4 pilares y las 4 relaciones entre clases: reconocerlos en código y en casos reales.',
+    descripcion: 'Clases, objetos y diagramas, los 4 pilares y las 4 relaciones entre clases: reconocerlos en código y en casos reales.',
     icono: 'account_tree',
-    color: 'text-secondary-container',
-    borde: 'hover:border-secondary-container/50',
+    tono: '#00fe66',
+    boton: 'poo',
     porIntento: 10,
     temas: temasPoo,
     cuotas: [{ temas: temasPoo.map((t) => t.id), cantidad: 10 }],
     preguntas: PREGUNTAS_POO,
   },
   {
+    id: 'diseno',
+    titulo: 'Principios de diseño',
+    descripcion: 'Encapsular lo que cambia, programar contra interfaces, composición, bajo acoplamiento y Demeter: dos preguntas de cada uno.',
+    icono: 'architecture',
+    tono: '#fcd34d',
+    boton: 'principios',
+    porIntento: 10,
+    temas: temasDiseno,
+    cuotas: [{ temas: temasDiseno.map((t) => t.id), cantidad: 10 }],
+    preguntas: PREGUNTAS_DISENO,
+  },
+  {
     id: 'solid',
     titulo: 'Principios SOLID',
     descripcion: 'Qué principio se incumple, cómo se nota y cómo se corrige. Dos preguntas de cada principio.',
     icono: 'memory',
-    color: 'text-primary-container',
-    borde: 'hover:border-primary-container/50',
+    tono: '#00f0ff',
+    boton: 'principios',
     porIntento: 10,
     temas: temasSolid,
     cuotas: [{ temas: temasSolid.map((t) => t.id), cantidad: 10 }],
@@ -72,8 +89,8 @@ export const SECCIONES: Seccion[] = [
     titulo: 'Patrones de diseño',
     descripcion: '¿Qué patrón usarías? Casos reales, código y diferencias entre patrones parecidos. Cinco de cada categoría.',
     icono: 'category',
-    color: 'text-tertiary-fixed-dim',
-    borde: 'hover:border-tertiary-fixed-dim/50',
+    tono: '#ecb2ff',
+    boton: 'patrones',
     porIntento: 15,
     temas: temasPatrones,
     cuotas: CATEGORIAS.map((c) => ({ temas: PATRONES.filter((p) => p.category === c.id).map((p) => p.slug), cantidad: 5 })),
@@ -85,8 +102,9 @@ export const SECCIONES: Seccion[] = [
 export const preguntasDePatron = (slug: string) => preguntasDe('patrones', slug);
 
 /** Preguntas de un tema de una sección (para el cuadro de ejercicios de su lección). */
-export function preguntasDe(seccion: 'poo' | 'solid' | 'patrones' | 'diseno', tema: string) {
-  const fuente = seccion === 'diseno' ? PREGUNTAS_DISENO : SECCIONES.find((s) => s.id === seccion)!.preguntas;
+export function preguntasDe(seccion: Seccion['id'] | 'confusiones', tema: string) {
+  // Las comparaciones tienen su banco solo para sus lecciones: no forman parte de los exámenes finales
+  const fuente = seccion === 'confusiones' ? PREGUNTAS_CONFUSIONES : SECCIONES.find((s) => s.id === seccion)!.preguntas;
   const preguntas = fuente.filter((p) => p.tema === tema);
   if (!preguntas.length) throw new Error(`No hay preguntas de ${seccion} sobre ${tema}`);
   return preguntas;
@@ -110,15 +128,14 @@ for (const s of SECCIONES) {
   if (total !== s.porIntento) throw new Error(`Las cuotas de ${s.id} no suman ${s.porIntento}`);
 }
 
-// Los principios de diseño aún no están en los exámenes finales: su banco se revisa aparte
 {
   const ids = new Set<string>();
-  const temas = new Set(PRINCIPIOS_DISENO.map((p) => p.id));
-  for (const p of PREGUNTAS_DISENO) {
-    if (ids.has(p.id)) throw new Error(`Pregunta repetida: diseno/${p.id}`);
+  const temas = new Set(COMPARACIONES.map((c) => c.id));
+  for (const p of PREGUNTAS_CONFUSIONES) {
+    if (ids.has(p.id)) throw new Error(`Pregunta repetida: confusiones/${p.id}`);
     ids.add(p.id);
-    if (!temas.has(p.tema)) throw new Error(`Tema desconocido en diseno: ${p.tema}`);
-    if (new Set([p.correcta, ...p.incorrectas]).size !== 4) throw new Error(`Alternativas repetidas en diseno/${p.id}`);
+    if (!temas.has(p.tema)) throw new Error(`Comparación desconocida: ${p.tema}`);
+    if (new Set([p.correcta, ...p.incorrectas]).size !== 4) throw new Error(`Alternativas repetidas en confusiones/${p.id}`);
   }
-  for (const t of temas) if (!PREGUNTAS_DISENO.some((p) => p.tema === t)) throw new Error(`Tema sin preguntas en diseno: ${t}`);
+  for (const t of temas) if (!PREGUNTAS_CONFUSIONES.some((p) => p.tema === t)) throw new Error(`Comparación sin preguntas: ${t}`);
 }

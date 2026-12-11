@@ -4,10 +4,12 @@
 import Curso from '../../../layouts/Curso.astro';
 import MarcarEstudiado from '../../../components/MarcarEstudiado.astro';
 import NavegarLecciones from '../../../components/curso/NavegarLecciones.astro';
+import CuadroEjercicios from '../../../components/curso/CuadroEjercicios.astro';
+import { preguntasDe } from '../../../contenido/ejercicios/index';
 import { COMPARACIONES, ENCABEZADO as e, type Comparacion } from '../../../contenido/comparaciones';
 import { ui } from '../../../contenido/ui';
 import { colorPatron, nombrePatron, rutaPatron } from '../../../data/catalogo';
-import { rutaComparacion, tituloComparacion } from '../../../data/temario';
+import { rutaComparacion, tituloComparacion, ubicar } from '../../../data/temario';
 import { resaltar } from '../../../lib/codigo';
 
 export function getStaticPaths() {
@@ -21,11 +23,13 @@ interface Props {
 const { c } = Astro.props;
 const aqui = rutaComparacion(c.id);
 const titulo = tituloComparacion(c.patrones);
+const { seccion } = ubicar('patrones', aqui);
+const preguntas = preguntasDe('confusiones', c.id);
 const soluciones = await Promise.all(c.soluciones.map(async (s) => ({ ...s, html: await resaltar(s.codigo) })));
 ---
 
 <Curso title={`${titulo} · ${e.titulo} · domina.patrones`} description={c.idea} boton="patrones">
-  <article class="leccion sin-practica">
+  <article class="leccion">
     <header class="leccion-cabeza flex flex-col gap-4">
       <nav class="flex flex-wrap items-center gap-2 font-telemetry text-xs text-on-surface-variant" aria-label={ui.ruta}>
         <a href="/patrones" class="hover:text-primary">23 patrones</a>
@@ -47,7 +51,7 @@ const soluciones = await Promise.all(c.soluciones.map(async (s) => ({ ...s, html
     </header>
 
     <div class="leccion-texto flex flex-col gap-10 mt-8">
-      <section class="tarjeta border-l-2! border-l-primary-container/60!">
+      <section class="tarjeta">
         <h2 class="text-primary-container"><span class="material-symbols-outlined text-[18px]">work</span>{e.elCaso}</h2>
         <p>{c.caso}</p>
       </section>
@@ -76,7 +80,7 @@ const soluciones = await Promise.all(c.soluciones.map(async (s) => ({ ...s, html
 
       <section class="flex flex-col gap-4">
         <h2 class="titulo-seccion"><span class="material-symbols-outlined text-primary-container">code</span>El mismo caso, resuelto con cada uno</h2>
-        <div class={`grid grid-cols-1 gap-5 ${soluciones.length === 3 ? '2xl:grid-cols-3' : 'xl:grid-cols-2'}`}>
+        <div class="grid grid-cols-1 gap-5">
           {soluciones.map((s) => (
             <div class={`flex flex-col rounded-xl border ${colorPatron(s.patron).borde} bg-surface-container-low overflow-hidden`}>
               <div class="px-4 py-3 border-b border-surface-container-high flex flex-col gap-1.5">
@@ -96,5 +100,9 @@ const soluciones = await Promise.all(c.soluciones.map(async (s) => ({ ...s, html
 
       <NavegarLecciones boton="patrones" aqui={aqui} />
     </div>
+
+    <aside class="leccion-practica" aria-label="Ejercicios de la lección">
+      <CuadroEjercicios preguntas={preguntas} color={seccion.color} />
+    </aside>
   </article>
 </Curso>

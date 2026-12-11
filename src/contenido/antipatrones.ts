@@ -41,8 +41,8 @@ const LSP: Principio = { nombre: 'Sustitución de Liskov', href: '/principios/so
 const DIP: Principio = { nombre: 'Inversión de dependencias', href: '/principios/solid/dip' };
 const ENCAPSULAR: Principio = { nombre: 'Encapsula lo que varía', href: '/principios/diseno/encapsular' };
 const COMPOSICION: Principio = { nombre: 'Composición sobre herencia', href: '/principios/diseno/composicion' };
-const ENCAPSULAMIENTO: Principio = { nombre: 'Encapsulamiento', href: '/fundamentos/poo#encapsulamiento' };
-const POLIMORFISMO: Principio = { nombre: 'Polimorfismo', href: '/fundamentos/poo#polimorfismo' };
+const ENCAPSULAMIENTO: Principio = { nombre: 'Encapsulamiento', href: '/poo/pilares/encapsulamiento' };
+const POLIMORFISMO: Principio = { nombre: 'Polimorfismo', href: '/poo/pilares/polimorfismo' };
 const CUANDO_NO: Principio = { nombre: '"Cuándo no usarlo" de cada patrón', href: '/#patrones' };
 
 export const ANTIPATRONES: Antipatron[] = [

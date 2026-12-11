@@ -48,6 +48,38 @@ const diagrama = (slug, title, subtitle, types, relationships) => ({
 });
 
 const DIAGRAMAS = [
+  // ── POO: antes de empezar ──
+  diagrama('poo-clases-objetos', 'Clases, objetos e interfaces', 'La interfaz dice qué se puede hacer; la clase dice cómo y guarda los datos; cada objeto es un ejemplar con sus propios valores', [
+    T('pagable', 'Pagable', 'interface', 'El contrato: qué se puede hacer', 0, 0, { methods: [abs('pagar', 'monto: number', 'boolean')] }),
+    T('cuenta', 'CuentaBancaria', 'class', 'El molde: datos y comportamiento', 0, 2, {
+      attributes: [at('titular', 'string'), at('saldo', 'number')],
+      methods: [m('depositar', 'monto: number'), m('pagar', 'monto: number', 'boolean'), m('verSaldo', '', 'number')],
+    }),
+    T('ana', 'cuentaDeAna', 'record', 'Un objeto: titular "Ana", saldo 500', 1, 1),
+    T('luis', 'cuentaDeLuis', 'record', 'Otro objeto: titular "Luis", saldo 80', 1, 3),
+  ], [
+    R('cuenta', 'pagable', 'realization', 'cumple'),
+    R('ana', 'cuenta', 'dependency', 'se crea con new'),
+    R('luis', 'cuenta', 'dependency', 'se crea con new'),
+  ]),
+
+  diagrama('poo-diagramas-uml', 'Cómo leer un diagrama de clases', 'Las seis líneas que vas a encontrar en todos los diagramas de patrones', [
+    T('figura', 'Figura', 'abstract', 'Clase abstracta: nombre en cursiva', 0, 1, { attributes: [at('color', 'string', 'protected')], methods: [abs('area', '', 'number'), m('describir', '', 'string')] }),
+    T('dibujable', 'Dibujable', 'interface', 'Interfaz: solo el contrato', 0, 3, { methods: [abs('dibujar', 'lienzo: Lienzo')] }),
+    T('circulo', 'Circulo', 'class', 'Hereda de Figura y cumple Dibujable', 1, 2, { attributes: [at('radio', 'number')], methods: [m('area', '', 'number'), m('dibujar', 'lienzo: Lienzo')] }),
+    T('lienzo', 'Lienzo', 'class', 'Solo se usa en un método', 1, 4, { methods: [m('trazar', 'puntos: Punto[]')] }),
+    T('plano', 'Plano', 'class', 'Agrupa figuras que viven por su cuenta', 2, 0, { attributes: [at('figuras', 'Figura[]')], methods: [m('agregar', 'f: Figura')] }),
+    T('centro', 'Punto', 'record', 'Nace y muere con su círculo', 2, 2, { attributes: [at('x', 'number', 'public'), at('y', 'number', 'public')] }),
+    T('estilo', 'Estilo', 'class', 'Se conoce de forma duradera', 2, 4, { attributes: [at('grosor', 'number')] }),
+  ], [
+    R('circulo', 'figura', 'inheritance', 'hereda'),
+    R('circulo', 'dibujable', 'realization', 'implementa'),
+    R('circulo', 'lienzo', 'dependency', 'usa'),
+    R('plano', 'figura', 'aggregation', 'agrupa'),
+    R('circulo', 'centro', 'composition', 'es dueño de'),
+    R('circulo', 'estilo', 'association', 'conoce'),
+  ]),
+
   // ───────── POO ─────────
   diagrama('poo-pilares', 'Los 4 pilares de la POO', 'Abstracción, encapsulamiento, herencia y polimorfismo en las clases de los ejemplos', [
     T('almacenamiento', 'Almacenamiento', 'interface', 'Abstracción: solo lo esencial', 0, 0, { methods: [abs('subir', 'nombre, contenido', 'Promise<string>'), abs('urlDe', 'id: string', 'string')] }),
