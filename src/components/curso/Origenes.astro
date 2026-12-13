@@ -35,7 +35,7 @@ interface Props {
 const { etiqueta = 'Quién la creó', titulo, intro, principales, contribuyeron = [], colorNombres = COLOR.ambar, colorOtros = COLOR.cian } = Astro.props;
 ---
 
-<section class="origenes" aria-labelledby="origenes-t" style={`--nombre:${colorNombres};--otros:${colorOtros}`}>
+<section id="origenes" class="origenes" aria-labelledby="origenes-t" style={`--nombre:${colorNombres};--otros:${colorOtros}`}>
   <div class="or-cabeza">
     <span class="or-etiqueta">{etiqueta}</span>
     <h2 id="origenes-t">{titulo}</h2>
@@ -91,7 +91,7 @@ const { etiqueta = 'Quién la creó', titulo, intro, principales, contribuyeron 
 
 <style>
   .origenes {
-    position: relative; display: flex; flex-direction: column; gap: 22px; padding: 26px clamp(18px, 2.4vw, 30px) 28px;
+    position: relative; display: flex; flex-direction: column; gap: 22px; padding: 26px clamp(18px, 2.4vw, 30px) 28px; scroll-margin-top: 24px;
     border-radius: 18px; overflow: hidden;
     border: 1px solid color-mix(in srgb, var(--boton) 32%, transparent);
     background:

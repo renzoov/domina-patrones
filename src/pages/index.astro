@@ -2,7 +2,7 @@
 // Inicio: de qué trata la web y los cuatro temas (los botones de arriba) como un recorrido numerado.
 // Cada tarjeta lleva a la portada de su botón; ninguna abre directamente una lección.
 import Curso from '../layouts/Curso.astro';
-import { BOTONES, PARA_EL_CAMINO } from '../data/temario';
+import { BOTONES, COLOR, PARA_EL_CAMINO } from '../data/temario';
 import { LENGUAJES } from '../data/lenguajes';
 import { META } from '../contenido/inicio';
 
@@ -35,6 +35,23 @@ const TEMAS: Record<string, { etiqueta: string; texto: string; cuenta: string; a
     accion: 'Ver los ejemplos',
   },
 };
+
+// "Quién lo creó": los momentos clave, con el color del tema al que llevan (su sección de autores).
+const color = (id: string) => BOTONES.find((b) => b.id === id)!.color;
+const HITOS = [
+  { anio: '1967', obra: 'Simula 67', quien: 'Ole-Johan Dahl y Kristen Nygaard', texto: 'Nacen las clases, los objetos y la herencia.', href: '/poo', color: color('poo') },
+  { anio: '1972', obra: 'Smalltalk', quien: 'Alan Kay', texto: 'La programación orientada a objetos recibe su nombre.', href: '/poo', color: color('poo') },
+  { anio: '1977', obra: 'A Pattern Language', quien: 'Christopher Alexander', texto: 'Un arquitecto inventa la idea de patrón, pensando en casas y ciudades.', href: '/patrones', color: color('patrones') },
+  { anio: '1987', obra: 'Data Abstraction and Hierarchy', quien: 'Barbara Liskov', texto: 'Define cuándo un subtipo puede reemplazar a su tipo padre.', href: '/principios', color: color('principios') },
+  { anio: '1994', obra: 'Design Patterns', quien: 'Gang of Four', texto: 'Los 23 patrones de esta web, reunidos en un libro.', href: '/patrones', color: color('patrones') },
+  { anio: '2000–04', obra: 'SOLID', quien: 'Robert C. Martin y Michael Feathers', texto: 'Cinco principios con un nombre fácil de recordar.', href: '/principios', color: color('principios') },
+];
+const ORIGENES = [
+  { titulo: 'POO', href: '/poo', color: color('poo') },
+  { titulo: 'Principios', href: '/principios', color: color('principios') },
+  { titulo: 'Patrones', href: '/patrones', color: color('patrones') },
+  { titulo: 'Antipatrones', href: '/antipatrones', color: COLOR.ambar },
+];
 ---
 
 <Curso title={META.titulo} description={META.descripcion} boton="poo" inicio>
@@ -86,6 +103,33 @@ const TEMAS: Record<string, { etiqueta: string; texto: string; cuenta: string; a
           );
         })}
       </ol>
+    </section>
+
+    <section class="historia" aria-labelledby="titulo-historia">
+      <div class="historia-cabeza">
+        <p class="etiqueta">Quién lo creó</p>
+        <h2 id="titulo-historia">Treinta años de ideas, de muchas personas</h2>
+        <p class="historia-texto">Nada de lo que vas a estudiar aquí tiene un solo autor. Estos son los momentos clave; en cada tema conocerás a quienes lo crearon.</p>
+      </div>
+      <ol class="hitos" style={`--colores:${HITOS.map((h) => h.color).join(', ')}`}>
+        {HITOS.map((h, i) => (
+          <li class="hito" style={`--c:${h.color}; --i:${i}`}>
+            <a href={`${h.href}#origenes`}>
+              <span class="hito-punto" aria-hidden="true"></span>
+              <span class="hito-anio">{h.anio}</span>
+              <span class="hito-obra">{h.obra}</span>
+              <span class="hito-quien">{h.quien}</span>
+              <span class="hito-texto">{h.texto}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p class="historia-pie">
+        Conoce a todos los autores en
+        {ORIGENES.map((o, i) => (
+          <>{i > 0 && (i === ORIGENES.length - 1 ? ' y ' : ', ')}<a href={`${o.href}#origenes`} style={`--c:${o.color}`}>{o.titulo}</a></>
+        ))}.
+      </p>
     </section>
   </div>
 </Curso>
@@ -165,6 +209,41 @@ const TEMAS: Record<string, { etiqueta: string; texto: string; cuenta: string; a
     font: 700 14px var(--font-body); background: var(--c); color: var(--color-background); transition: transform .15s, filter .15s;
   }
   .tema-boton:hover { transform: translateX(2px); filter: brightness(1.08); }
+  /* Quién lo creó: ocupa todo el ancho, debajo de las dos columnas. En pantallas grandes los hitos van en una
+     línea de tiempo horizontal; en las angostas, en columna con la línea a la izquierda. */
+  .historia { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 22px; padding-top: 8px; }
+  .historia-cabeza { display: flex; flex-direction: column; gap: 8px; max-width: 70ch; }
+  .historia h2 { margin: 0; font: 700 clamp(26px, 3vw, 36px)/1.15 var(--font-headline); color: var(--color-primary); }
+  .historia-texto { margin: 0; font-size: 16px; line-height: 1.65; color: rgb(226 232 240); }
+  .hitos { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+  /* La línea que une los puntos, con los colores de los temas */
+  .hitos::before {
+    content: ''; position: absolute; left: 8px; right: 8px; top: 7px; height: 2px; border-radius: 2px; opacity: .6;
+    background: linear-gradient(to right, var(--colores));
+  }
+  .hito { display: flex; animation: entrar .5s ease-out both; animation-delay: calc(300ms + var(--i) * 90ms); }
+  .hito a { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .hito-punto {
+    width: 16px; height: 16px; margin-bottom: 8px; border-radius: 50%; position: relative; z-index: 1;
+    background: var(--color-background); border: 3px solid var(--c); box-shadow: 0 0 12px color-mix(in srgb, var(--c) 60%, transparent);
+    transition: transform .2s, background-color .2s;
+  }
+  .hito a:hover .hito-punto { transform: scale(1.25); background: var(--c); }
+  .hito-anio { font: 700 26px/1 var(--font-telemetry); color: var(--c); }
+  .hito-obra { font: 700 12px var(--font-badge); letter-spacing: .08em; text-transform: uppercase; color: var(--color-on-surface-variant); }
+  .hito-quien { font: 700 15px var(--font-headline); color: #fcd34d; }
+  .hito-texto { font-size: 13.5px; line-height: 1.55; color: rgb(203 213 225); }
+  .hito a:hover .hito-quien { text-decoration: underline; text-underline-offset: 3px; }
+  .historia-pie { margin: 0; font: 14px/1.7 var(--font-telemetry); color: var(--color-on-surface-variant); }
+  .historia-pie a { color: var(--c); font-weight: 700; }
+  .historia-pie a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 1199px) {
+    .hitos { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-left: 30px; }
+    .hitos::before { left: 7px; right: auto; top: 8px; bottom: 8px; width: 2px; height: auto; background: linear-gradient(to bottom, var(--colores)); }
+    .hito a { position: relative; }
+    .hito-punto { position: absolute; left: -30px; top: 4px; margin: 0; }
+  }
+
   /* Entrada: la presentación aparece primero y los temas, uno tras otro */
   .presentacion > * { animation: entrar .5s ease-out both; }
   .presentacion > :nth-child(2) { animation-delay: 60ms; }
@@ -174,7 +253,8 @@ const TEMAS: Record<string, { etiqueta: string; texto: string; cuenta: string; a
   .tema:hover .tema-num { box-shadow: 0 0 22px color-mix(in srgb, var(--c) 70%, transparent); }
   @keyframes entrar { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
   @media (prefers-reduced-motion: reduce) {
-    .presentacion > *, .tema { animation: none; }
+    .presentacion > *, .tema, .hito { animation: none; }
+    .hito-punto { transition: none; }
     .camino a, .camino-texto b span { transition: none; }
     .accion-principal, .tema-boton { transition: none; transform: none !important; }
   }
