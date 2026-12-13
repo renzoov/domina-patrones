@@ -2,10 +2,10 @@
 // Lección de un principio (de diseño o SOLID): qué dice, su diagrama, cómo reconocer que falta,
 // el código antes y después, cómo aplicarlo en la práctica, en qué patrones se ve y ejercicios.
 import Curso from '../../layouts/Curso.astro';
-import MarcarEstudiado from '../MarcarEstudiado.astro';
 import FranjaDiagrama from './FranjaDiagrama.astro';
 import CuadroEjercicios from './CuadroEjercicios.astro';
 import NavegarLecciones from './NavegarLecciones.astro';
+import AutorLeccion from './AutorLeccion.astro';
 import { ui } from '../../contenido/ui';
 import { preguntasDe } from '../../contenido/ejercicios/index';
 import { prepararPreguntas } from '../../lib/preparar-ejercicios';
@@ -59,7 +59,7 @@ const enlaces = patrones.map((slug) => ({ nombre: nombrePatron(slug), href: ruta
         <h1 class="font-headline text-4xl sm:text-5xl lg:text-[56px] font-bold text-primary leading-tight">{nombre}</h1>
         <p class="font-telemetry text-sm text-on-surface-variant">{subtitulo}</p>
       </div>
-      <MarcarEstudiado id={`${tipo}:${id}`} />
+      <AutorLeccion progreso={`${tipo}:${id}`} />
 
       <p class="font-body text-lg text-slate-200 leading-relaxed max-w-4xl">
         {subtitulo !== lema && <strong class={color}>{lema}. </strong>}{definicion}

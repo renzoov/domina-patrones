@@ -2,7 +2,6 @@
 // Lección de una relación entre clases: qué es, su diagrama, cómo se dibuja en UML, el código,
 // dónde queda en la escala de acoplamiento y ejercicios.
 import Curso from '../../../layouts/Curso.astro';
-import MarcarEstudiado from '../../../components/MarcarEstudiado.astro';
 import FranjaDiagrama from '../../../components/curso/FranjaDiagrama.astro';
 import CuadroEjercicios from '../../../components/curso/CuadroEjercicios.astro';
 import NavegarLecciones from '../../../components/curso/NavegarLecciones.astro';
@@ -50,7 +49,6 @@ const esUltima = numero === RELACIONES.length;
         <h1 class="font-headline text-4xl sm:text-5xl lg:text-[56px] font-bold text-primary leading-tight">{r.nombre}</h1>
         <p class="font-telemetry text-sm text-on-surface-variant">{r.subtitulo}</p>
       </div>
-      <MarcarEstudiado id={`poo:${r.id}`} />
 
       <p class="font-body text-lg text-slate-200 leading-relaxed max-w-4xl">{r.texto}</p>
     </header>

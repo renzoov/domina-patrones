@@ -2,7 +2,6 @@
 // Ejemplo de un patrón: el mismo caso escrito en los 8 lenguajes, con un selector que recuerda
 // el lenguaje elegido (en este navegador) y acepta ?lenguaje=<id> en la URL.
 import Curso from '../../../layouts/Curso.astro';
-import MarcarEstudiado from '../../../components/MarcarEstudiado.astro';
 import BloqueCodigo from '../../../components/BloqueCodigo.astro';
 import NavegarLecciones from '../../../components/curso/NavegarLecciones.astro';
 import { ui } from '../../../contenido/ui';
@@ -40,7 +39,6 @@ const versiones = LENGUAJES.map((l) => ({ lenguaje: l, archivo: nombreArchivo(l,
         <h1 class="font-headline text-4xl sm:text-5xl lg:text-[56px] font-bold text-primary leading-tight">{p.name}</h1>
         <p class="font-telemetry text-sm text-on-surface-variant">El mismo caso en {LENGUAJES.length} lenguajes, escrito como se escribe en cada uno</p>
       </div>
-      <MarcarEstudiado id={`ejemplo:${p.slug}`} />
 
       <p class="problema">“{p.problema}”</p>
       <a href={rutaPatron(p.slug)} class="ver-leccion">

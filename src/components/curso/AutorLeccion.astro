@@ -1,0 +1,52 @@
+---
+// Autor de una lección, bajo su título: el año, quién lo formuló (en el dorado de la sección "Quién la creó"
+// de las portadas, con un brillo que lo recorre sin parar) y una nota corta con la obra.
+import { COLOR } from '../../data/temario';
+import { AUTORES } from '../../contenido/autores';
+
+interface Props {
+  /** Id de progreso de la lección: poo:herencia, solid:lsp… */
+  progreso: string;
+}
+
+const autor = AUTORES[Astro.props.progreso];
+---
+
+{autor && (
+  <aside class="autor-leccion" style={`--oro:${COLOR.ambar}`} aria-label="Quién lo formuló">
+    <span class="al-anio">{autor.anio}</span>
+    <div class="al-cuerpo">
+      <p class="al-quien"><span class="al-verbo">{autor.verbo}</span> <span class="al-nombre">{autor.nombres}</span></p>
+      <p class="al-nota" set:html={autor.nota} />
+    </div>
+  </aside>
+)}
+
+<style>
+  .autor-leccion {
+    display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; max-width: 56rem; padding: 12px 18px; border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--oro) 28%, transparent);
+    background: linear-gradient(100deg, color-mix(in srgb, var(--oro) 9%, transparent), transparent 70%);
+  }
+  .al-anio {
+    font: 700 22px/1 var(--font-telemetry); color: var(--oro); padding-right: 16px;
+    border-right: 2px solid color-mix(in srgb, var(--oro) 40%, transparent);
+    text-shadow: 0 0 14px color-mix(in srgb, var(--oro) 50%, transparent);
+  }
+  .al-cuerpo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .al-quien { margin: 0; }
+  .al-verbo { font: 700 11px var(--font-badge); letter-spacing: .14em; text-transform: uppercase; color: rgb(148 163 184); }
+  /* El nombre en dorado con un brillo que lo cruza de forma permanente */
+  .al-nombre {
+    font: 700 17px var(--font-headline);
+    background: linear-gradient(100deg, var(--oro) 0%, var(--oro) 40%, #fff7d6 50%, var(--oro) 60%, var(--oro) 100%);
+    background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: brillo 3.4s linear infinite;
+  }
+  /* Los dos extremos del degradado son dorados: el salto al reiniciar no se nota */
+  @keyframes brillo { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+  .al-nota { margin: 0; font-size: 13.5px; line-height: 1.55; color: rgb(203 213 225); }
+  .al-nota :global(b) { color: var(--color-primary); }
+  @media (prefers-reduced-motion: reduce) { .al-nombre { animation: none; } }
+  @media (max-width: 520px) { .autor-leccion { grid-template-columns: 1fr; gap: 8px; } .al-anio { border-right: 0; padding: 0; font-size: 18px; } }
+</style>

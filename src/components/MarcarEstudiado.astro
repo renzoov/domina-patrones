@@ -65,7 +65,7 @@ const { id, grande = false } = Astro.props;
     if (!boton) return;
     const id = boton.dataset.marcarEstudiado!;
     const ahora = boton.getAttribute('aria-pressed') !== 'true';
-    // Los dos botones de la lección (arriba y al final) se animan juntos
+    // Si la página tiene más de un botón para la misma lección, todos se animan juntos
     document.querySelectorAll(`[data-marcar-estudiado="${id}"]`).forEach((b) => b.classList.toggle('recien', ahora));
     marcar(id, ahora);
   });

@@ -2,7 +2,6 @@
 // Lección de un patrón: caso real, diagrama a todo el ancho, código antes y después, cuándo usarlo
 // y el cuadro de ejercicios. El código en los 8 lenguajes está en el botón Ejemplos.
 import Curso from '../../../layouts/Curso.astro';
-import MarcarEstudiado from '../../../components/MarcarEstudiado.astro';
 import FranjaDiagrama from '../../../components/curso/FranjaDiagrama.astro';
 import CuadroEjercicios from '../../../components/curso/CuadroEjercicios.astro';
 import NavegarLecciones from '../../../components/curso/NavegarLecciones.astro';
@@ -58,7 +57,6 @@ const confusiones: Leccion[] = COMPARACIONES.filter((c) => c.patrones.includes(p
         <span class="px-2.5 py-1 rounded border border-surface-container-high bg-surface-container-low text-on-surface-variant">{ui.uso}: {pattern.frecuenciaUso}</span>
         <span class="px-2.5 py-1 rounded border border-surface-container-high bg-surface-container-low text-on-surface-variant">{ui.complejidad}: {pattern.complejidad}</span>
       </div>
-      <MarcarEstudiado id={`patron:${pattern.slug}`} />
 
       <p class="font-body text-lg text-slate-200 leading-relaxed max-w-4xl">{pattern.purpose}</p>
       <p class="px-4 py-3 rounded-xl bg-amber-400/7 border border-amber-400/30 shadow-[0_0_24px_-14px_rgba(252,211,77,.6)] font-body text-base text-amber-200/90 italic">“{pattern.problema}”</p>

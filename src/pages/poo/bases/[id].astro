@@ -2,10 +2,10 @@
 // Lección de "Antes de empezar": los conceptos de base (clases, objetos, interfaces y la notación UML),
 // con su diagrama, el código de ejemplo y ejercicios.
 import Curso from '../../../layouts/Curso.astro';
-import MarcarEstudiado from '../../../components/MarcarEstudiado.astro';
 import FranjaDiagrama from '../../../components/curso/FranjaDiagrama.astro';
 import CuadroEjercicios from '../../../components/curso/CuadroEjercicios.astro';
 import NavegarLecciones from '../../../components/curso/NavegarLecciones.astro';
+import AutorLeccion from '../../../components/curso/AutorLeccion.astro';
 import { BASES, LINEAS_UML, type Base } from '../../../contenido/poo';
 import { ui } from '../../../contenido/ui';
 import { preguntasDe } from '../../../contenido/ejercicios/index';
@@ -46,7 +46,7 @@ const conTabla = base.id === 'diagramas-uml';
         <h1 class="font-headline text-4xl sm:text-5xl lg:text-[56px] font-bold text-primary leading-tight">{base.nombre}</h1>
         <p class="font-telemetry text-sm text-on-surface-variant">{base.lema}</p>
       </div>
-      <MarcarEstudiado id={`poo:${base.id}`} />
+      <AutorLeccion progreso={`poo:${base.id}`} />
 
       <p class="font-body text-lg text-slate-200 leading-relaxed max-w-4xl" set:html={base.explicacion} />
     </header>

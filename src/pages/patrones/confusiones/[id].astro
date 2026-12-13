@@ -2,7 +2,6 @@
 // Lección de "Patrones que se confunden": la idea que los separa, el caso, la tabla de diferencias
 // y el mismo caso resuelto con cada patrón.
 import Curso from '../../../layouts/Curso.astro';
-import MarcarEstudiado from '../../../components/MarcarEstudiado.astro';
 import NavegarLecciones from '../../../components/curso/NavegarLecciones.astro';
 import CuadroEjercicios from '../../../components/curso/CuadroEjercicios.astro';
 import { preguntasDe } from '../../../contenido/ejercicios/index';
@@ -46,7 +45,6 @@ const soluciones = await Promise.all(c.soluciones.map(async (s) => ({ ...s, html
           </>
         ))}
       </h1>
-      <MarcarEstudiado id={`comparacion:${c.id}`} />
       <p class="font-body text-lg text-slate-200 leading-relaxed max-w-4xl">{c.idea}</p>
     </header>
 
