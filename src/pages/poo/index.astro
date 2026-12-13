@@ -2,6 +2,7 @@
 // Portada del botón "POO": los 4 pilares y las 4 relaciones entre clases.
 import Curso from '../../layouts/Curso.astro';
 import PortadaBoton from '../../components/curso/PortadaBoton.astro';
+import Origenes from '../../components/curso/Origenes.astro';
 import { BASES, ENCABEZADO as e, PILARES, RELACIONES } from '../../contenido/poo';
 
 const resumenes = new Map([
@@ -12,5 +13,30 @@ const resumenes = new Map([
 ---
 
 <Curso title={`${e.titulo} · domina.patrones`} description={e.descripcion} boton="poo" intensidad={0.1}>
-  <PortadaBoton boton="poo" titulo={e.titulo} intro={e.intro} resumenes={resumenes} />
+  <PortadaBoton boton="poo" titulo={e.titulo} intro={e.intro} resumenes={resumenes}>
+    <Origenes
+      titulo="La POO no tiene un solo autor"
+      intro="Se fue armando entre los años 60 y 70, con ideas de varias personas. Hay <b>dos nombres principales</b>: quienes crearon el primer lenguaje con clases y objetos, y quien le dio a todo esto su nombre."
+      principales={[
+        {
+          anio: '1967',
+          nombres: 'Ole-Johan Dahl y Kristen Nygaard',
+          rol: 'Crearon la POO',
+          texto: 'Dos científicos noruegos que en el Centro de Computación de Oslo diseñaron <b>Simula 67</b>, el primer lenguaje con <b>clases, objetos, herencia y métodos virtuales</b>. Querían simular sistemas del mundo real, como barcos en un puerto, y para eso necesitaban modelar "cosas" con datos y comportamiento propios. Recibieron el Premio Turing en 2001.',
+        },
+        {
+          anio: '1972',
+          nombres: 'Alan Kay',
+          rol: 'Le puso el nombre',
+          texto: 'Inventó el término <b>"programación orientada a objetos"</b> y, en Xerox PARC, creó <b>Smalltalk</b> junto con Dan Ingalls y Adele Goldberg. Para Kay, lo central era que los objetos <b>se comunican enviándose mensajes</b>, como células de un organismo. Recibió el Premio Turing en 2003.',
+        },
+      ]}
+      contribuyeron={[
+        { nombre: 'Tony Hoare', anio: '1966', aporte: 'Las "record classes", idea que inspiró las clases y subclases de Simula' },
+        { nombre: 'David Parnas', anio: '1972', aporte: 'El ocultamiento de información, base del encapsulamiento', href: '/poo/pilares/encapsulamiento' },
+        { nombre: 'Barbara Liskov', anio: '1974', aporte: 'Los tipos abstractos de datos, base de la abstracción', href: '/poo/pilares/abstraccion' },
+        { nombre: 'Christopher Strachey', anio: '1967', aporte: 'Nombró y clasificó los tipos de polimorfismo', href: '/poo/pilares/polimorfismo' },
+      ]}
+    />
+  </PortadaBoton>
 </Curso>

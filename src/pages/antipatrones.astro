@@ -6,6 +6,8 @@ import { ui } from '../contenido/ui';
 import { ANTIPATRONES, ENCABEZADO as e } from '../contenido/antipatrones';
 import { colorPatron, nombrePatron, rutaPatron } from '../data/catalogo';
 import { resaltar } from '../lib/codigo';
+import Origenes from '../components/curso/Origenes.astro';
+import { COLOR } from '../data/temario';
 
 const antipatrones = await Promise.all(
   ANTIPATRONES.map(async (a) => ({
@@ -35,6 +37,34 @@ const antipatrones = await Promise.all(
         ))}
       </nav>
     </header>
+
+    <!-- --boton: color de los bordes de la sección de autores (aquí, el ámbar de la página) -->
+    <div style={`--boton:${COLOR.ambar}`}>
+      <Origenes
+        etiqueta="Quién los nombró"
+        titulo="Del catálogo de soluciones al de errores"
+        intro="Si los patrones son soluciones que funcionan, los antipatrones son las que parecen buenas y terminan dando problemas. Hay <b>dos nombres principales</b>: quien inventó la palabra y los cuatro autores que escribieron el primer catálogo."
+        principales={[
+          {
+            anio: '1995',
+            nombres: 'Andrew Koenig',
+            rol: 'Inventó la palabra',
+            texto: 'Ingeniero de los Laboratorios Bell, muy conocido en el mundo de C++. En su artículo <b>Patterns and Antipatterns</b> usó por primera vez el término: un antipatrón es <b>algo que parece una solución pero no lo es</b>, y conocerlo sirve para no caer en él.',
+          },
+          {
+            anio: '1998',
+            nombres: 'William Brown, Raphael Malveau, Hays McCormick y Thomas Mowbray',
+            rol: 'Escribieron el catálogo',
+            texto: 'Publicaron <b>AntiPatterns: Refactoring Software, Architectures, and Projects in Crisis</b>, el primer libro que reunió los antipatrones con un formato fijo: <b>la causa, los síntomas y la forma de corregirlos</b>. Allí aparece, por ejemplo, <b>The Blob</b>, que hoy se conoce más como <b>Objeto dios</b>.',
+          },
+        ]}
+        contribuyeron={[
+          { nombre: 'Kent Beck', anio: '1999', aporte: 'Inventó el término "code smell": una señal de que algo en el código anda mal' },
+          { nombre: 'Martin Fowler', anio: '1999', aporte: 'Catalogó los code smells en su libro Refactoring, como la cirugía de escopeta o la herencia rechazada' },
+        ]}
+        colorOtros={COLOR.cian}
+      />
+    </div>
 
     {antipatrones.map((a, i) => (
       <article id={a.id} class="antipatron">

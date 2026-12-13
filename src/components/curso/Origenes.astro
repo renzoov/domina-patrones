@@ -1,0 +1,164 @@
+---
+// "Quién lo creó" de una portada: los autores principales destacados y, debajo, quienes también contribuyeron.
+import { COLOR } from '../../data/temario';
+
+export interface Autor {
+  /** Año del aporte (se muestra grande). */
+  anio: string;
+  nombres: string;
+  /** Rol corto: «Crearon la POO», «Le puso el nombre»… */
+  rol: string;
+  /** Texto en HTML simple (se permiten <b>). */
+  texto: string;
+}
+export interface Contribucion {
+  nombre: string;
+  anio: string;
+  aporte: string;
+  /** Lección de la web relacionada con el aporte, si la hay. */
+  href?: string;
+}
+
+interface Props {
+  /** Texto pequeño sobre el título: «Quién la creó», «Quién los creó»… */
+  etiqueta?: string;
+  titulo: string;
+  intro: string;
+  principales: Autor[];
+  contribuyeron?: Contribucion[];
+  /** Color de la ola de los nombres principales: conviene uno distinto del color del botón. */
+  colorNombres?: string;
+  /** Color de los nombres de quienes también contribuyeron. */
+  colorOtros?: string;
+}
+
+const { etiqueta = 'Quién la creó', titulo, intro, principales, contribuyeron = [], colorNombres = COLOR.ambar, colorOtros = COLOR.cian } = Astro.props;
+---
+
+<section class="origenes" aria-labelledby="origenes-t" style={`--nombre:${colorNombres};--otros:${colorOtros}`}>
+  <div class="or-cabeza">
+    <span class="or-etiqueta">{etiqueta}</span>
+    <h2 id="origenes-t">{titulo}</h2>
+    <p class="or-intro" set:html={intro} />
+  </div>
+
+  <div class="or-principales">
+    {principales.map((a, i) => (
+      <article class="autor" style={`--i:${i}`}>
+        <span class="autor-anio">{a.anio}</span>
+        <div class="autor-cuerpo">
+          <span class="autor-rol">{a.rol}</span>
+          <h3 class="autor-nombre">
+            <span class="sr-only">{a.nombres}</span>
+            <span class="nombre-animado" aria-hidden="true" style={`--paso:${Math.min(65, Math.round(1800 / a.nombres.replace(/ /g, '').length))}ms`}>
+              {(() => {
+                // Cada letra lleva su posición en todo el nombre, para que la ola lo recorra de punta a punta.
+                let n = 0;
+                return a.nombres.split(' ').map((palabra, pi) => (
+                  <>
+                    {pi > 0 && ' '}
+                    <span class="palabra">{[...palabra].map((c) => <span class="letra" style={`--l:${n++}`}>{c}</span>)}</span>
+                  </>
+                ));
+              })()}
+            </span>
+          </h3>
+          <p class="autor-texto" set:html={a.texto} />
+        </div>
+      </article>
+    ))}
+  </div>
+
+  {contribuyeron.length > 0 && (
+    <div class="or-otros">
+      <h3 class="or-sub">También contribuyeron</h3>
+      <ul class="or-lista">
+        {contribuyeron.map((c) => {
+          const Tag = c.href ? 'a' : 'div';
+          return (
+            <li>
+              <Tag class="contrib" href={c.href}>
+                <span class="contrib-cabeza"><span class="contrib-nombre">{c.nombre}</span><span class="contrib-anio">{c.anio}</span></span>
+                <span class="contrib-aporte">{c.aporte}</span>
+              </Tag>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  )}
+</section>
+
+<style>
+  .origenes {
+    position: relative; display: flex; flex-direction: column; gap: 22px; padding: 26px clamp(18px, 2.4vw, 30px) 28px;
+    border-radius: 18px; overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--boton) 32%, transparent);
+    background:
+      radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--boton) 12%, transparent), transparent 55%),
+      var(--color-surface-container-low);
+    animation: entrar .5s ease-out .1s both;
+  }
+  .or-cabeza { display: flex; flex-direction: column; gap: 8px; max-width: 75ch; }
+  .or-etiqueta { font: 700 11px var(--font-badge); letter-spacing: .18em; text-transform: uppercase; color: var(--boton); }
+  .origenes h2 { margin: 0; font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--font-headline); color: var(--color-primary); line-height: 1.2; }
+  .or-intro { margin: 0; font-size: 15px; line-height: 1.6; color: rgb(203 213 225); }
+  .or-intro :global(b) { color: var(--color-primary); }
+
+  /* Autores principales: el año grande a la izquierda, como un hito */
+  .or-principales { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 14px; }
+  .autor {
+    display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; padding: 18px 20px; border-radius: 14px;
+    background: color-mix(in srgb, var(--boton) 6%, var(--color-surface-container-lowest));
+    border: 1px solid color-mix(in srgb, var(--boton) 22%, transparent);
+    animation: entrar .45s ease-out both; animation-delay: calc(180ms + var(--i) * 80ms);
+  }
+  .autor-anio {
+    font: 700 30px/1 var(--font-telemetry); color: var(--boton); padding: 6px 14px 6px 0;
+    border-right: 2px solid color-mix(in srgb, var(--boton) 45%, transparent);
+    text-shadow: 0 0 18px color-mix(in srgb, var(--boton) 55%, transparent);
+  }
+  .autor-cuerpo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .autor-rol {
+    width: fit-content; padding: 2px 9px; border-radius: 999px; font: 600 11.5px var(--font-telemetry); color: var(--boton);
+    background: color-mix(in srgb, var(--boton) 12%, transparent);
+  }
+  .autor-nombre { margin: 0; font: 700 19px var(--font-headline); color: var(--color-primary); }
+  /* Nombre animado sin pausa: una ola de luz recorre las letras, que suben, se tiñen del color del botón y brillan.
+     Cada tarjeta arranca la ola con un desfase (--i) para que no vayan sincronizadas. */
+  .palabra { white-space: nowrap; }
+  .letra {
+    display: inline-block; color: var(--color-primary);
+    animation: ola 3.4s ease-in-out infinite;
+    /* --paso: separación entre letras; en nombres largos se acorta para que la ola dure lo mismo */
+    animation-delay: calc(var(--i) * 1.1s + var(--l) * var(--paso));
+  }
+  @keyframes ola {
+    0%, 55%, 100% { transform: translateY(0); color: var(--color-primary); text-shadow: none; }
+    68% { transform: translateY(-4px); color: var(--nombre); text-shadow: 0 0 10px color-mix(in srgb, var(--nombre) 80%, transparent), 0 0 22px color-mix(in srgb, var(--nombre) 40%, transparent); }
+    82% { transform: translateY(0); color: color-mix(in srgb, var(--nombre) 55%, var(--color-primary)); text-shadow: 0 0 6px color-mix(in srgb, var(--nombre) 35%, transparent); }
+  }
+  .autor-texto { margin: 0; font-size: 14px; line-height: 1.6; color: rgb(203 213 225); }
+  .autor-texto :global(b) { color: var(--color-primary); }
+
+  /* También contribuyeron: fichas pequeñas; las que tienen lección enlazan a ella */
+  .or-otros { display: flex; flex-direction: column; gap: 10px; }
+  .or-sub { margin: 0; font: 700 13px var(--font-badge); letter-spacing: .12em; text-transform: uppercase; color: rgb(148 163 184); }
+  .or-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .or-lista li { display: flex; }
+  .contrib {
+    flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 11px 14px; border-radius: 12px;
+    border: 1px solid rgb(255 255 255 / .08); background: var(--color-surface-container-lowest);
+    transition: border-color .2s, transform .2s;
+  }
+  a.contrib:hover, a.contrib:focus-visible { border-color: color-mix(in srgb, var(--boton) 60%, transparent); transform: translateY(-2px); }
+  .contrib-cabeza { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .contrib-nombre { font: 700 14.5px var(--font-headline); color: var(--otros); }
+  .contrib-anio { font: 600 12px var(--font-telemetry); color: var(--boton); }
+  .contrib-aporte { font-size: 13px; line-height: 1.5; color: rgb(203 213 225); }
+  a.contrib .contrib-aporte { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--boton) 45%, transparent); text-underline-offset: 3px; }
+
+  @keyframes entrar { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+  @media (prefers-reduced-motion: reduce) { .origenes, .autor, .letra { animation: none; } .letra { color: var(--nombre); } .contrib { transition: none; } a.contrib:hover { transform: none; } }
+  @media (max-width: 520px) { .autor { grid-template-columns: 1fr; gap: 10px; } .autor-anio { border-right: 0; padding: 0; font-size: 26px; } }
+</style>

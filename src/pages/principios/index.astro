@@ -2,6 +2,8 @@
 // Portada del botón "Principios": los principios de diseño y los de SOLID.
 import Curso from '../../layouts/Curso.astro';
 import PortadaBoton from '../../components/curso/PortadaBoton.astro';
+import Origenes from '../../components/curso/Origenes.astro';
+import { COLOR } from '../../data/temario';
 import { PRINCIPIOS_DISENO } from '../../contenido/diseno';
 import { PRINCIPIOS_SOLID } from '../../contenido/solid';
 
@@ -17,5 +19,33 @@ const resumenes = new Map([
     titulo="Principios de diseño y SOLID"
     intro="Las ideas que están detrás de todos los patrones. Primero, cinco principios de diseño generales; después, los cinco de SOLID. Cada lección muestra cómo reconocer que un principio se incumple y el código antes y después de aplicarlo. Si los entiendes, los patrones dejan de parecer recetas para memorizar."
     resumenes={resumenes}
-  />
+  >
+    <Origenes
+      etiqueta="Quién los formuló"
+      titulo="Cada principio tiene su propio autor"
+      intro="Estos diez principios no salieron de un solo libro: se formularon a lo largo de unos 30 años. SOLID tiene <b>dos nombres principales</b>: quien reunió los cinco principios y quien les dio el nombre que hoy todos recuerdan."
+      principales={[
+        {
+          anio: '2000',
+          nombres: 'Robert C. Martin',
+          rol: 'Reunió SOLID',
+          texto: 'Conocido como <b>"Uncle Bob"</b>. Formuló tres de los cinco principios (<b>responsabilidad única, segregación de interfaces e inversión de dependencias</b>) y en su artículo <b>Design Principles and Design Patterns</b> los juntó con los de Meyer y Liskov. Después los desarrolló en su libro <b>Agile Software Development</b> (2002).',
+        },
+        {
+          anio: '2004',
+          nombres: 'Michael Feathers',
+          rol: 'Le puso el nombre',
+          texto: 'Se dio cuenta de que las iniciales de los cinco principios de Martin, ordenadas de otra forma, formaban la palabra <b>SOLID</b>. El acrónimo los hizo fáciles de recordar y famosos. Es autor de <b>Working Effectively with Legacy Code</b>, un libro clásico sobre cómo mejorar código antiguo.',
+        },
+      ]}
+      contribuyeron={[
+        { nombre: 'Bertrand Meyer', anio: '1988', aporte: 'Formuló el principio abierto/cerrado', href: '/principios/solid/ocp' },
+        { nombre: 'Barbara Liskov y Jeannette Wing', anio: '1987', aporte: 'El principio de sustitución de Liskov', href: '/principios/solid/lsp' },
+        { nombre: 'Larry Constantine', anio: '1974', aporte: 'Las ideas de acoplamiento y cohesión', href: '/principios/diseno/acoplamiento' },
+        { nombre: 'Ian Holland', anio: '1987', aporte: 'La Ley de Demeter o principio del menor conocimiento', href: '/principios/diseno/demeter' },
+        { nombre: 'Gang of Four', anio: '1994', aporte: 'Programar contra interfaces y preferir la composición', href: '/principios/diseno/interfaces' },
+      ]}
+      colorOtros={COLOR.verde}
+    />
+  </PortadaBoton>
 </Curso>
